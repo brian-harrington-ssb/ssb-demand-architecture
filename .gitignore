@@ -1,0 +1,52 @@
+# ── Secrets ───────────────────────────────────────────────────────────────
+.env.local
+.env.*.local
+*.env
+
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+dist/
+build/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Generated HTML deliverables ───────────────────────────────────────────
+# HTML outputs are generated artifacts — track templates, not outputs.
+# Exception: example deliverables in docs/deliverables/ ARE committed (see !rule below).
+outputs/
+*.html
+!docs/deliverables/*.html
+!docs/suite/*.html
+
+# ── Runtime artifact store ────────────────────────────────────────────────
+# Seed files in shared/artefacts/ ARE committed (they are templates/config).
+# Actual initiative artifacts written at runtime are not committed.
+shared/artefacts/initiatives/INIT-[0-9]*.md
+shared/artefacts/demands/DEM-[0-9]*.md
+shared/artefacts/demands/DA-[0-9]*.md
+shared/artefacts/token-audit/
+
+# ── OS / editor ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+!docs/examples/**/*.html
+
+!docs/planning/*.md
+
+# Runtime artifacts — demand records, assessments, reports
+artifacts/

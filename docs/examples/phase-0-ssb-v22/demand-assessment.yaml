@@ -1,0 +1,228 @@
+# Demand Assessment — DA-0076
+# NIST CSF Discovery & Implementation
+# SSB v2.2 model — synthetic example
+# Generated: 2026-05-13
+
+demand_id: DEM-0076
+assessment_id: DA-0076
+fiscal_year: 2026
+assessed_at: "2026-08-07T14:32:00Z"
+assessor_version: "demand-scorer:2.2.0"
+
+scores:
+
+  roi:
+    score: 3.0                       # Floored from 2.14 (mandatory source weighting)
+    confidence: medium
+    rationale: >
+      Raw sub-score average 2.14 — correctly weak on traditional ROI metrics (no positive
+      NPV, no ROI%, no IRR, no payback). Project size is Medium; budget is covered; enterprise
+      reuse of the NIST framework tooling is genuine (score 4). Source weighting floor of 3
+      applied per scoring-config.yaml mandatory_sources rule: source_type = risk-alert.
+    sub_scores:
+      project_size_tshirt: 3         # Medium — base ~1,100hrs (4-6 months)
+      budget_fit: 4                  # Funded in current CY security budget
+      npv_score: 1                   # No positive NPV — compliance cost
+      roi_pct_score: 1               # Not applicable — regulatory requirement
+      irr_score: 1                   # Not applicable
+      payback_period_score: 1        # No payback — downside avoidance only
+      enterprise_reuse: 4            # NIST framework tooling reusable across SOC 2, PCI DSS
+    sub_score_overrides: []
+    quantified_benefit_usd:
+      low: 200000
+      base: 540000
+      high: 1320000
+    quantified_cost_usd:
+      low: 172000
+      base: 220000
+      high: 280000
+    payback_period_months: null       # Not applicable for mandatory regulatory work
+    actuals_references:
+      - "SN-INIT-0041"               # SOC 2 Type II, 1,240hrs actual
+      - "SN-INIT-0028"               # ISO 27001 gap, 820hrs actual
+    comparable_initiatives:
+      - "INIT-0041"
+      - "INIT-0028"
+
+  strategic_alignment:
+    score: 5.0                       # Average of pillars scoring ≥ 3 (only it_strategy_alignment)
+    confidence: medium               # OKR register not populated; inference from pillar content
+    rationale: >
+      Strong single-pillar alignment. it_strategy_alignment = 5 because three sub-themes are
+      directly advanced: compliance_regulatory_security (primary driver), modernize_the_environment
+      (AD and Sentinel hardening), enable_data_driven_culture (Sentinel dashboards provide security
+      data visibility). Other three pillars score 1 — this is an infrastructure security demand
+      with no relationship to omnichannel, brand, or quality-of-service strategic directions.
+      Dimension score = 5 because only one pillar qualifies (≥ 3) and it scores at the maximum.
+      Confidence medium: OKR register not populated; direct OKR linkage to security objective
+      would confirm and could raise to high.
+    pillar_scores:
+      omnichannel_focus: 1
+      unique_brand_platforms: 1
+      leading_quality_service: 1
+      it_strategy_alignment: 5
+    sub_theme_alignments:
+      - compliance_regulatory_security
+      - modernize_the_environment
+      - enable_data_driven_culture
+    sub_score_overrides: []
+    aligned_okrs: []                 # NOT DOCUMENTED — OKR register not populated (TODO T43)
+    aligned_principles: []           # NOT DOCUMENTED — PRIN register not populated
+    capability_impact: enhances
+    value_stream: it-operations-technical-debt
+    portfolio_balance_flag: false
+
+  delivery_risk:
+    score: 2.4                       # Average of 9 sub-scores — 1=high risk, 5=low risk
+    confidence: medium
+    rationale: >
+      Below-midpoint score reflects genuine execution challenge. Dominant downward drivers:
+      security_impacts = 1 (regulated data, critical enterprise platforms — any change to
+      production security infrastructure scores 1 by definition); apps_systems_impacted = 2
+      (four enterprise systems including two load-bearing shared platforms); blast_radius = 2
+      (AD and MuleSoft failures cascade broadly). Upward factors: existing technology
+      platforms (no new vendors, no new infra), constrained but adequate resource availability.
+      Mitigated by phased rollout plan (submitter's pre-mortem).
+    sub_scores:
+      change_scope: 3                # Multiple capabilities, single business unit (Security IT)
+      apps_systems_impacted: 2       # 4 systems: AD, Sentinel, ServiceNow, MuleSoft
+      security_impacts: 1            # Regulated data; critical enterprise platforms
+      new_existing_technology: 3     # New libraries/modules within existing platforms
+      infrastructure_impacts: 3      # Configuration changes; no new infrastructure
+      vendor_engagement: 3           # Additional scope with Microsoft + ServiceNow (existing)
+      data_impacts: 2                # Significant changes to security log pipelines and retention
+      resource_availability: 3       # Security IT ~60% available; ~40% supplement needed
+      blast_radius: 2                # AD + MuleSoft load-bearing; informed by dependency-impact-analyzer
+    sub_score_overrides: []
+    risk_factors:
+      - "Active Directory GPO rollout risk — authentication impact on all SSB users if failed"
+      - "MuleSoft integration security policy changes may break integration patterns"
+      - "Security IT resource constraint — supplemental resourcing needed"
+    pre_mortem: >
+      Most likely failure mode: Active Directory GPO rollout causes authentication failures
+      for a subset of users, requiring emergency rollback. Mitigated by phased rollout with
+      staging environment and off-hours deployment windows.
+    team_capacity_available: false   # Supplemental resourcing required
+    earliest_phase_1_start: "August 2026"
+    technology_readiness: proven
+    regulatory_complexity: critical  # NIST CSF as a mandatory framework for SSB
+    compliance_frameworks_implicated:
+      - PCI-DSS
+      - SOX
+      - NIST-CSF-v2.0
+
+  risk_avoidance:
+    score: 3.5                       # Average of 4 sub-scores
+    confidence: high                 # Audit findings and pen-test report cited
+    rationale: >
+      Strong on the two applicable risk types: compliance and security.
+      compliance_regulatory_reduction = 5: two citable evidence items (audit finding IA-2025-009;
+      board action item). security_risk_reduction = 5: pen-test finding PT-2025-014 documents the
+      specific vulnerability class being remediated.
+      safety_risk_reduction = 1: not applicable — infrastructure security demand with no
+      physical safety dimension. This is correct and expected, not a weakness.
+      operational_supply_chain_reduction = 3: real MTTD improvement but a secondary benefit.
+    sub_scores:
+      compliance_regulatory_reduction: 5   # Closes IA-2025-009; achieves required compliance state
+      safety_risk_reduction: 1             # Not applicable
+      security_risk_reduction: 5           # Closes PT-2025-014 vulnerability class
+      operational_supply_chain_reduction: 3 # MTTD improvement from Sentinel (47hrs → target <12hrs)
+    sub_score_overrides: []
+    risk_reduction_evidence:
+      - "IA-2025-009 — Internal Audit Finding: NIST CSF controls gap (Q2 2025 audit)"
+      - "Board Cyber Report Dec 2025 — action item: achieve NIST CSF Detect function target state by Q4 2026"
+      - "PT-2025-014 — Pen-test Finding: insufficient detection controls on east-west traffic"
+      - "Current MTTD 47hrs vs. benchmark <12hrs (documented in Q1 2026 Security KPI review)"
+
+# Non-scoring outputs from di.dependency-impact-analyzer
+dependency_analysis:
+  blast_radius_signal: 2             # Enterprise-wide adjacent — AD + MuleSoft load-bearing
+  upstream_dependencies:
+    - "Active Directory (AD)"
+    - "Microsoft Sentinel"
+    - "ServiceNow"
+    - "MuleSoft"
+  downstream_dependencies: []        # This demand hardens existing systems; no new downstream consumers
+  shared_platform_impact: true       # AD (identity) and MuleSoft (integration) both touched
+  cross_team_coordination_required: true   # Security IT + Infrastructure IT + Integration IT
+  blocking_other_initiatives: []     # No active initiatives blocked
+  overlap_detected: []               # No overlapping scope detected
+  impacted_teams:
+    - "Security IT (Responsible)"
+    - "Infrastructure IT (Consulted — AD hardening)"
+    - "Integration IT (Consulted — MuleSoft policy)"
+    - "Compliance / CRO office (Accountable — benefit owner)"
+  raci_summary: "Security IT builds; CRO office accountable; Infra + Integration IT consulted"
+  split_recommended: false
+  split_components: []
+
+# Composite scoring
+composite_score: 0.65
+composite_band: B
+pre_override_band: B
+
+# Dimension normalized values (for audit traceability)
+dimension_normalized:
+  roi_norm: 0.500                    # (3.0 − 1) / 4
+  strategic_alignment_norm: 1.000   # (5.0 − 1) / 4
+  delivery_risk_norm: 0.361         # (2.44 − 1) / 4
+  risk_avoidance_norm: 0.625        # (3.5 − 1) / 4
+
+weights_applied:
+  roi: 0.30
+  strategic_alignment: 0.30
+  delivery_risk: 0.20
+  risk_avoidance: 0.20
+
+# Override mechanics
+override_applied: auto-prioritize-mandatory
+override_reason: >
+  Regulatory flag set AND regulatory_verification.verification_status = verified.
+  Obligation cited: NIST CSF v2.0 (Internal Audit Finding IA-2025-009 + Board action item).
+  Business owner: Sarah Chen, Chief Risk Officer.
+  Deadline: 2026-12-01 (before Q4 board review).
+  Demand auto-prioritized to mandatory tier. Score computed for visibility; routing
+  determined by deadline, not composite band.
+
+# Orchestrator action flags
+triage_notification_required: false
+leadership_notification_required: true     # LMTN-0076 emitted (see mandatory-tier-artifacts.md)
+displacement_notification_required: true   # 3 discretionary projects displaced (see same file)
+dpc_review_required: false
+
+# Regulatory verification
+regulatory_verification:
+  obligation_cited: "NIST CSF v2.0 — Internal Audit Finding IA-2025-009 and Board Cyber Report Dec 2025 action item"
+  business_owner: "Sarah Chen, Chief Risk Officer"
+  deadline: "2026-12-01"
+  verification_status: verified
+
+# High-value flag
+high_value_flag: true
+high_value_reasons:
+  - "regulatory_flag = true (verified)"
+  - "risk_avoidance = 5 (substantial risk reduction)"
+
+# Routing
+recommendation: mandatory-tier
+demand_planning_visibility: mandatory-tier
+pipeline_track: project
+investment_type: mixed
+architecture_impact: strategic-platform   # AD + MuleSoft are strategic platforms
+
+# Urgency
+urgency_claimed: high
+urgency_validated: high
+urgency_driver: "Hard external deadline — Q4 2026 board review; Internal Audit Finding requires remediation by Q4"
+
+# Source weighting
+source_weighting_applied: true
+source_weighting_note: "source_type = risk-alert — ROI floored at 3 from raw 2.14"
+
+scoring_summary: >
+  Composite 0.65 (Band B): strong strategic alignment (IT pillar = 5 across three sub-themes)
+  and solid risk avoidance (3.5 — compliance and security both at 5) offset by high delivery
+  risk (2.4 — AD/MuleSoft blast radius, 4 affected systems, regulated data) and ROI floored
+  at 3 (mandatory source, no positive financial case). Routing: mandatory-tier (override #2
+  fired on verified regulatory obligation). High-value flag set — verified regulatory and
+  substantial risk reduction.

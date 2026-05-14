@@ -1,0 +1,27 @@
+# SSB Architecture Agent Suite — Python dependencies
+# Install: pip install -r requirements.txt --break-system-packages
+
+# Core
+anthropic>=0.49.0          # Claude API — Sonnet 4.6 + tool use
+python-dotenv>=1.0.0       # .env.local loading
+
+# Data handling
+pyyaml>=6.0.1              # YAML parsing for demand records, schemas, scoring config
+pydantic>=2.0.0            # Schema validation for demand records and artifacts
+jinja2>=3.1.0              # HTML template rendering (PHSR, DSC, solution approach)
+
+# MCP integrations
+httpx>=0.27.0              # HTTP client for Ardoq + ServiceNow MCP calls
+tenacity>=8.2.0            # Retry logic with exponential backoff
+
+# CLI
+rich>=13.0.0               # Terminal output formatting for run_pipeline.py
+click>=8.1.0               # CLI argument parsing
+
+# Testing
+pytest>=8.0.0              # Test runner (Tier 3 LLM tests when wired)
+pytest-asyncio>=0.23.0     # Async test support
+
+# Development only
+black>=24.0.0              # Code formatting
+ruff>=0.4.0                # Linting

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Async Requirements — OHM to Oracle OMS Migration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy:#193054; --navy-light:#1e3a66; --navy-dark:#0f1f3a;
+  --sky:#6AB9E6; --gold:#FFD302; --gold-soft:#ffe066;
+  --bg:#FAFBFD; --card:#FFFFFF;
+  --text:#1A2333; --muted:#64748B; --border:#E2E8F0;
+  --green:#059669; --green-bg:#ECFDF5; --green-border:#6EE7B7;
+  --amber:#D97706; --amber-bg:#FFFBEB; --amber-border:#FCD34D;
+  --red:#DC2626; --red-bg:#FEF2F2; --red-border:#FCA5A5;
+  --blue-bg:#EFF6FF; --blue-border:#93C5FD;
+  --font-h:'DM Serif Display', Georgia, serif;
+  --font-b:'DM Sans', system-ui, sans-serif;
+  --r:10px;
+}
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-b); color: var(--text); background: var(--bg); line-height: 1.6; }
+
+/* header */
+.hdr { background: var(--navy); }
+.hdr-inner { max-width: 900px; margin: 0 auto; padding: 32px 40px 0; }
+.hdr-eyebrow { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; }
+.hdr h1 { font-family: var(--font-h); font-size: 32px; color: white; line-height: 1.1; max-width: 580px; }
+.hdr-sub { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 8px; }
+.hdr-meta { display: flex; gap: 32px; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.1); }
+.hdr-meta-item span { display: block; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,.45); }
+.hdr-meta-item strong { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.85); }
+.hdr-strip { height: 4px; background: linear-gradient(90deg, var(--gold), var(--sky)); margin-top: 24px; }
+
+/* how-to banner */
+.how { background: var(--blue-bg); border-bottom: 1px solid var(--blue-border); }
+.how-inner { max-width: 900px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.how-inner p { font-size: 13px; color: #1e3a5f; }
+.sla-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--navy); color: var(--gold); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+
+/* main */
+.main { max-width: 900px; margin: 0 auto; padding: 32px 40px 60px; }
+
+/* progress */
+.prog-bar { background: #F1F5F9; border-radius: var(--r); padding: 14px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 16px; }
+.prog-label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.prog-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--sky), var(--navy)); border-radius: 3px; width: 0%; transition: width .3s; }
+.prog-pct { font-size: 12px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.draft-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; padding: 3px 9px; border-radius: 10px; background: #FEF3C7; color: #92400E; }
+
+/* context box */
+.ctx-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 20px 24px; margin-bottom: 28px; }
+.ctx-box h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+.ctx-box p { font-size: 13.5px; line-height: 1.65; }
+.ctx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.ctx-cell .label { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-size: 10px; }
+.ctx-cell .value { color: var(--text); margin-top: 2px; font-size: 13px; }
+
+/* section header */
+.sec-hdr { display: flex; align-items: baseline; gap: 12px; margin: 36px 0 16px; }
+.sec-hdr h2 { font-family: var(--font-h); font-size: 21px; color: var(--navy); }
+.sec-tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 3px 8px; border-radius: 4px; background: #F1F5F9; }
+.sec-div { height: 2px; background: linear-gradient(90deg, var(--sky), transparent); margin-bottom: 20px; }
+
+/* requirement card */
+.req-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 14px; overflow: hidden; }
+.req-hdr { padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); }
+.req-id { font-family: monospace; font-size: 10px; font-weight: 700; color: var(--muted); background: #F1F5F9; padding: 2px 7px; border-radius: 4px; white-space: nowrap; margin-top: 2px; }
+.req-text { font-size: 13.5px; font-weight: 500; line-height: 1.5; flex: 1; }
+.req-source { font-size: 10px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+.src-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); display: inline-block; }
+.req-body { padding: 14px 18px; }
+.req-body p { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+
+/* reaction buttons */
+.react-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.react-btn { border: 1.5px solid; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; background: white; display: flex; align-items: center; gap: 5px; font-family: var(--font-b); transition: all .15s; }
+.react-btn.confirm  { border-color: var(--green-border); color: var(--green); }
+.react-btn.confirm.active  { background: var(--green-bg); border-color: var(--green); }
+.react-btn.reject   { border-color: var(--red-border); color: var(--red); }
+.react-btn.reject.active   { background: var(--red-bg); border-color: var(--red); }
+.react-btn.modify   { border-color: var(--amber-border); color: var(--amber); }
+.react-btn.modify.active   { background: var(--amber-bg); border-color: var(--amber); }
+.react-btn.discuss  { border-color: #93C5FD; color: #1D4ED8; }
+.react-btn.discuss.active  { background: var(--blue-bg); border-color: #93C5FD; }
+
+/* modify area */
+.mod-area { margin-top: 12px; display: none; }
+.mod-area.open { display: block; }
+.mod-area label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; display: block; margin-bottom: 6px; }
+.mod-area textarea { width: 100%; border: 1.5px solid var(--amber-border); border-radius: 6px; padding: 10px 12px; font-family: var(--font-b); font-size: 13px; resize: vertical; min-height: 72px; background: var(--amber-bg); outline: none; line-height: 1.5; }
+.mod-area textarea:focus { border-color: var(--amber); }
+
+/* priority */
+.pri-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.pri-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; }
+.pri-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pri-pill { border: 1.5px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 600; cursor: pointer; color: var(--muted); background: white; transition: all .15s; font-family: var(--font-b); }
+.pri-pill.must   { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+.pri-pill.should { background: #EEF2FF; color: #3730A3; border-color: #818CF8; }
+.pri-pill.could  { background: #F0FDF4; color: #166534; border-color: #86EFAC; }
+.pri-pill.wont   { background: #F9FAFB; color: #6B7280; border-color: #D1D5DB; }
+
+/* NFR card */
+.nfr-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 14px; overflow: hidden; }
+.nfr-hdr { padding: 12px 18px; background: #F8FAFC; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.nfr-title { font-size: 12px; font-weight: 600; color: var(--navy); }
+.nfr-body { padding: 14px 18px; }
+.nfr-row { display: grid; grid-template-columns: 1fr 130px 130px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.nfr-row:last-child { border-bottom: none; }
+.nfr-row-hdr { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); padding-bottom: 6px; }
+.nfr-proposed { font-family: monospace; font-size: 12px; color: #1D4ED8; background: var(--blue-bg); padding: 3px 8px; border-radius: 4px; text-align: center; }
+.nfr-input { border: 1.5px solid var(--border); border-radius: 6px; padding: 5px 8px; font-family: var(--font-b); font-size: 12px; width: 100%; text-align: center; outline: none; }
+.nfr-input:focus { border-color: var(--sky); }
+
+/* question card */
+.q-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 12px; padding: 16px 18px; }
+.q-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+.q-text { font-size: 13.5px; font-weight: 500; margin-bottom: 10px; line-height: 1.5; }
+.q-why { font-size: 12px; color: var(--muted); margin-bottom: 12px; font-style: italic; }
+.q-input { width: 100%; border: 1.5px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--font-b); font-size: 13px; resize: vertical; min-height: 72px; outline: none; line-height: 1.5; }
+.q-input:focus { border-color: var(--sky); }
+
+/* submit */
+.submit-section { background: var(--navy); border-radius: var(--r); padding: 28px 32px; margin-top: 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.submit-text h3 { font-family: var(--font-h); font-size: 20px; color: white; margin-bottom: 6px; }
+.submit-text p { font-size: 13px; color: rgba(255,255,255,.6); }
+.submit-btn { background: var(--gold); color: var(--navy); border: none; border-radius: 8px; padding: 12px 28px; font-family: var(--font-b); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.submit-btn:hover { opacity: .9; }
+
+@media (max-width: 640px) {
+  .hdr-inner, .how-inner, .main { padding-left: 20px; padding-right: 20px; }
+  .hdr h1 { font-size: 26px; }
+  .ctx-grid, .nfr-row { grid-template-columns: 1fr; }
+  .submit-section { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-eyebrow">SSB · Architecture Agent Suite · Phase 1 Requirements</div>
+    <h1>OHM to Oracle OMS Migration — Requirements Input</h1>
+    <div class="hdr-sub">INIT-0061 · DA-0061 · Requirements gathering questionnaire — async</div>
+    <div class="hdr-meta">
+      <div class="hdr-meta-item"><span>Your role</span><strong>Supply Chain Operations — Benefit Owner</strong></div>
+      <div class="hdr-meta-item"><span>Sent by</span><strong>Product Owner Agent</strong></div>
+      <div class="hdr-meta-item"><span>Response due</span><strong>19 May 2026 (3 business days)</strong></div>
+      <div class="hdr-meta-item"><span>Estimated time</span><strong>15–20 minutes</strong></div>
+    </div>
+  </div>
+  <div class="hdr-strip"></div>
+</div>
+
+<!-- HOW TO -->
+<div class="how">
+  <div class="how-inner">
+    <p><strong>How to use this form:</strong> Requirements below were drafted from the Phase 0 demand assessment and your ServiceNow qualification responses. React to each one — confirm, reject, modify, or flag for discussion. You don't need to write new requirements from scratch.</p>
+    <span class="sla-pill">⏱ Due 19 May 2026</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PROGRESS -->
+  <div class="prog-bar">
+    <span class="prog-label">Your progress</span>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    <span class="prog-pct" id="prog-pct">0%</span>
+    <span class="draft-badge">Draft</span>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="ctx-box">
+    <h3>Initiative context</h3>
+    <p>SSB's Order Management Hub (OHM) reaches end of vendor support in Q4 2026. This initiative migrates all order management to Oracle Order Management Suite — already licensed under the SSB enterprise agreement at two peer divisions. All SSB orders (~4,200/day peak) across DTC, B2B, and wholesale currently flow through OHM. Oracle OMS becomes the single system of record post-migration.</p>
+    <div class="ctx-grid">
+      <div class="ctx-cell"><div class="label">OKR alignment</div><div class="value">OKR-2026-07 — Platform modernisation and operational resilience</div></div>
+      <div class="ctx-cell"><div class="label">Systems in scope</div><div class="value">OHM (replacing), MuleSoft (11 flows), Shopify DTC + B2B (3 webhooks), BI/Reporting — Tableau + Snowflake (6 feeds)</div></div>
+      <div class="ctx-cell"><div class="label">Hard constraint</div><div class="value">Q4 2026 OHM EOL — fixed. No vendor extension available.</div></div>
+      <div class="ctx-cell"><div class="label">Phase 0 assessment</div><div class="value">Band A · Score 4.10 · Brownfield · Early architect involvement assigned</div></div>
+    </div>
+  </div>
+
+  <!-- FUNCTIONAL REQUIREMENTS -->
+  <div class="sec-hdr">
+    <h2>Functional requirements</h2>
+    <span class="sec-tag">6 drafted from Phase 0 context</span>
+  </div>
+  <div class="sec-div"></div>
+
+  <!-- FR-01 -->
+  <div class="req-card" id="fr01">
+    <div class="req-hdr">
+      <span class="req-id">FR-OMS-01</span>
+      <div>
+        <div class="req-text">When an order is placed on any SSB channel (DTC, B2B, or wholesale EDI), Oracle OMS receives and acknowledges it within 30 seconds of channel confirmation.</div>
+        <div class="req-source"><span class="src-dot"></span>Source: Phase 0 demand assessment — primary migration outcome</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>Core requirement — Oracle OMS must capture every order from every channel. The 30-second SLA mirrors current OHM performance. Does this match your operational expectation?</p>
+      <div class="react-row">
+        <button class="react-btn confirm" onclick="react(this,'fr01','confirm')">✓ Confirmed</button>
+        <button class="react-btn reject" onclick="react(this,'fr01','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'fr01','modify')">✏ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'fr01','discuss')">💬 Discuss</button>
+      </div>
+      <div class="mod-area" id="mod-fr01"><label>Your modification</label><textarea placeholder="What would you change about this requirement?"></textarea></div>
+      <div class="pri-section">
+        <div class="pri-label">Priority</div>
+        <div class="pri-pills">
+          <span class="pri-pill must" onclick="setPri(this)">Must have</span>
+          <span class="pri-pill should" onclick="setPri(this)">Should have</span>
+          <span class="pri-pill could" onclick="setPri(this)">Could have</span>
+          <span class="pri-pill wont" onclick="setPri(this)">Won't have</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-02 -->
+  <div class="req-card" id="fr02">
+    <div class="req-hdr">
+      <span class="req-id">FR-OMS-02</span>
+      <div>
+        <div class="req-text">Order routing rules — channel assignment, fulfilment location selection, and split logic — can be configured by the Supply Chain Operations team directly in Oracle OMS without an IT code deployment.</div>
+        <div class="req-source"><span class="src-dot"></span>Source: Desired outcome — ops team independent of IT for routing configuration</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>A stated benefit of Oracle OMS. Which routing rule types does your team need to own? Are there any that should remain IT-controlled for safety or compliance reasons?</p>
+      <div class="react-row">
+        <button class="react-btn confirm" onclick="react(this,'fr02','confirm')">✓ Confirmed</button>
+        <button class="react-btn reject" onclick="react(this,'fr02','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'fr02','modify')">✏ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'fr02','discuss')">💬 Discuss</button>
+      </div>
+      <div class="mod-area" id="mod-fr02"><label>Your modification</label><textarea placeholder="Which rules does ops need to own? Which should stay with IT?"></textarea></div>
+      <div class="pri-section">
+        <div class="pri-label">Priority</div>
+        <div class="pri-pills">
+          <span class="pri-pill must" onclick="setPri(this)">Must have</span>
+          <span class="pri-pill should" onclick="setPri(this)">Should have</span>
+          <span class="pri-pill could" onclick="setPri(this)">Could have</span>
+          <span class="pri-pill wont" onclick="setPri(this)">Won't have</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-03 -->
+  <div class="req-card" id="fr03">
+    <div class="req-hdr">
+      <span class="req-id">FR-OMS-03</span>
+      <div>
+        <div class="req-text">All existing order status and fulfilment events are published from Oracle OMS to MuleSoft within the same SLA as the current OHM event stream. All 11 MuleSoft integration flows pass regression testing before cutover is approved.</div>
+        <div class="req-source"><span class="src-dot"></span>Source: Brownfield zero-regression constraint — existing consumers must not break</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>The zero-regression requirement. 11 MuleSoft flows currently consume OHM events. Are there flows or downstream consumers you know are particularly fragile or sensitive to schema changes?</p>
+      <div class="react-row">
+        <button class="react-btn confirm" onclick="react(this,'fr03','confirm')">✓ Confirmed</button>
+        <button class="react-btn reject" onclick="react(this,'fr03','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'fr03','modify')">✏ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'fr03','discuss')">💬 Discuss</button>
+      </div>
+      <div class="mod-area" id="mod-fr03"><label>Your modification</label><textarea placeholder="Are there specific flows or consumers you're worried about?"></textarea></div>
+      <div class="pri-section">
+        <div class="pri-label">Priority</div>
+        <div class="pri-pills">
+          <span class="pri-pill must" onclick="setPri(this)">Must have</span>
+          <span class="pri-pill should" onclick="setPri(this)">Should have</span>
+          <span class="pri-pill could" onclick="setPri(this)">Could have</span>
+          <span class="pri-pill wont" onclick="setPri(this)">Won't have</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-04 -->
+  <div class="req-card" id="fr04">
+    <div class="req-hdr">
+      <span class="req-id">FR-OMS-04</span>
+      <div>
+        <div class="req-text">A minimum of 4 years of historical order data is available and queryable — either in Oracle OMS or in the BI/Reporting platform — with no data loss from the OHM archive.</div>
+        <div class="req-source"><span class="src-dot"></span>Source: Data migration requirement + SOX reporting obligations</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>4 years of order history lives in OHM. How much needs to be live and queryable in Oracle OMS itself vs. archived in Snowflake? Does Finance have a SOX lookback period that drives this?</p>
+      <div class="react-row">
+        <button class="react-btn confirm" onclick="react(this,'fr04','confirm')">✓ Confirmed</button>
+        <button class="react-btn reject" onclick="react(this,'fr04','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'fr04','modify')">✏ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'fr04','discuss')">💬 Discuss</button>
+      </div>
+      <div class="mod-area" id="mod-fr04"><label>Your modification</label><textarea placeholder="How much history is needed live vs. archived? Is there a SOX requirement driving the lookback period?"></textarea></div>
+      <div class="pri-section">
+        <div class="pri-label">Priority</div>
+        <div class="pri-pills">
+          <span class="pri-pill must" onclick="setPri(this)">Must have</span>
+          <span class="pri-pill should" onclick="setPri(this)">Should have</span>
+          <span class="pri-pill could" onclick="setPri(this)">Could have</span>
+          <span class="pri-pill wont" onclick="setPri(this)">Won't have</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-05 -->
+  <div class="req-card" id="fr05">
+    <div class="req-hdr">
+      <span class="req-id">FR-OMS-05</span>
+      <div>
+        <div class="req-text">During the parallel running period, automated order reconciliation reports are produced daily comparing OHM and Oracle OMS outputs. Cutover cannot be approved until reconciliation shows zero discrepancy for a minimum of 5 consecutive business days.</div>
+        <div class="req-source"><span class="src-dot"></span>Source: Business continuity risk — 4,200 orders/day cutover safety requirement</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>The go/no-go gate before OHM is switched off. Is 5 consecutive days the right bar? Who on your team would own reconciliation sign-off?</p>
+      <div class="react-row">
+        <button class="react-btn confirm" onclick="react(this,'fr05','confirm')">✓ Confirmed</button>
+        <button class="react-btn reject" onclick="react(this,'fr05','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'fr05','modify')">✏ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'fr05','discuss')">💬 Discuss</button>
+      </div>
+      <div class="mod-area" id="mod-fr05"><label>Your modification</label><textarea placeholder="Is 5 days the right gate? Who owns cutover sign-off on the ops side?"></textarea></div>
+      <div class="pri-section">
+        <div class="pri-label">Priority</div>
+        <div class="pri-pills">
+          <span class="pri-pill must" onclick="setPri(this)">Must have</span>
+          <span class="pri-pill should" onclick="setPri(this)">Should have</span>
+          <span class="pri-pill could" onclick="setPri(this)">Could have</span>
+          <span class="pri-pill wont" onclick="setPri(this)">Won't have</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-06 -->
+  <div class="req-card" id="fr06">
+    <div class="req-hdr">
+      <span class="req-id">FR-OMS-06</span>
+      <div>
+        <div class="req-text">All 6 supply chain dashboards in Tableau and Snowflake receive order data from Oracle OMS post-migration, with no loss of existing KPIs, filters, or reporting dimensions currently sourced from OHM.</div>
+        <div class="req-source"><span class="src-dot"></span>Source: Brownfield constraint — BI/Reporting platform continuity, 6 active OHM data feeds</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>6 Tableau/Snowflake feeds currently pull from OHM. The Oracle OMS data model will differ. Which dashboards or KPIs are business-critical? Any OHM-specific data dimensions that must be preserved even if Oracle OMS doesn't natively support them?</p>
+      <div class="react-row">
+        <button class="react-btn confirm" onclick="react(this,'fr06','confirm')">✓ Confirmed</button>
+        <button class="react-btn reject" onclick="react(this,'fr06','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'fr06','modify')">✏ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'fr06','discuss')">💬 Discuss</button>
+      </div>
+      <div class="mod-area" id="mod-fr06"><label>Your modification</label><textarea placeholder="Which dashboards are critical? Any OHM-specific dimensions that must be preserved?"></textarea></div>
+      <div class="pri-section">
+        <div class="pri-label">Priority</div>
+        <div class="pri-pills">
+          <span class="pri-pill must" onclick="setPri(this)">Must have</span>
+          <span class="pri-pill should" onclick="setPri(this)">Should have</span>
+          <span class="pri-pill could" onclick="setPri(this)">Could have</span>
+          <span class="pri-pill wont" onclick="setPri(this)">Won't have</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NFRs -->
+  <div class="sec-hdr" style="margin-top:36px">
+    <h2>Non-functional requirements</h2>
+    <span class="sec-tag">Proposed thresholds to confirm</span>
+  </div>
+  <div class="sec-div"></div>
+
+  <div class="nfr-card">
+    <div class="nfr-hdr">
+      <span class="nfr-title">Performance, availability &amp; compliance</span>
+      <span class="draft-badge">Proposed — please confirm or adjust</span>
+    </div>
+    <div class="nfr-body">
+      <div class="nfr-row nfr-row-hdr">
+        <div>Requirement</div><div style="text-align:center">Proposed</div><div style="text-align:center">Your threshold</div>
+      </div>
+      <div class="nfr-row"><div>Oracle OMS availability — peak hours (6am–10pm ET Mon–Sat)</div><div><span class="nfr-proposed">99.9%</span></div><div><input class="nfr-input" type="text" placeholder="Your SLA"></div></div>
+      <div class="nfr-row"><div>Order ingestion latency — placement to OMS confirmation (p95)</div><div><span class="nfr-proposed">&lt; 30s</span></div><div><input class="nfr-input" type="text" placeholder="Your threshold"></div></div>
+      <div class="nfr-row"><div>MuleSoft event delivery from Oracle OMS — order status (p99)</div><div><span class="nfr-proposed">&lt; 60s</span></div><div><input class="nfr-input" type="text" placeholder="Your threshold"></div></div>
+      <div class="nfr-row"><div>Recovery time objective (RTO) — production incident</div><div><span class="nfr-proposed">4 hours</span></div><div><input class="nfr-input" type="text" placeholder="Your RTO"></div></div>
+      <div class="nfr-row"><div>Recovery point objective (RPO) — data loss tolerance</div><div><span class="nfr-proposed">15 min</span></div><div><input class="nfr-input" type="text" placeholder="Your RPO"></div></div>
+      <div class="nfr-row"><div>PCI-DSS compliance scope (payment data in OMS layer)</div><div><span class="nfr-proposed">In scope</span></div><div><input class="nfr-input" type="text" placeholder="Confirm / adjust"></div></div>
+      <div class="nfr-row"><div>SOX compliance — financial order data retention and auditability</div><div><span class="nfr-proposed">7 years</span></div><div><input class="nfr-input" type="text" placeholder="Confirm / adjust"></div></div>
+    </div>
+  </div>
+
+  <!-- OPEN QUESTIONS -->
+  <div class="sec-hdr" style="margin-top:36px">
+    <h2>Open questions</h2>
+    <span class="sec-tag">5 questions requiring your input</span>
+  </div>
+  <div class="sec-div"></div>
+
+  <div class="q-card">
+    <div class="q-num">Question 1 of 5</div>
+    <div class="q-text">How many distinct order routing rule sets does SSB currently maintain in OHM, and which business unit or channel owns each one?</div>
+    <div class="q-why">Needed to scope Oracle OMS configuration work. MuleSoft integration inventory may surface additional routing dependencies not counted in the original 11 flows.</div>
+    <textarea class="q-input" placeholder="Your answer..."></textarea>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 2 of 5</div>
+    <div class="q-text">Has Oracle confirmed that the SSB enterprise licence covers the Supply Chain entity for this migration, and who is the internal Procurement contact for the agreement?</div>
+    <div class="q-why">The licence is assumed to be in place based on peer-division usage — this must be confirmed before cost and timeline are locked at Phase 1 gate.</div>
+    <textarea class="q-input" placeholder="Your answer..."></textarea>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 3 of 5</div>
+    <div class="q-text">Does the wholesale EDI channel have order management requirements that differ materially from DTC — for example different split logic, carrier assignment rules, or order confirmation workflows?</div>
+    <div class="q-why">OHM handles EDI and DTC orders with channel-specific logic. If Oracle OMS must replicate both rule sets, configuration scope and test coverage grows significantly.</div>
+    <textarea class="q-input" placeholder="Your answer..."></textarea>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 4 of 5</div>
+    <div class="q-text">What is SSB's current OHM data retention policy, and is there a legal, audit, or SOX requirement specifying how many years of order history must remain queryable post-migration?</div>
+    <div class="q-why">Drives data migration scope. A 7-year SOX requirement changes the migration tooling, Oracle OMS storage sizing, and the BI/Reporting remapping effort.</div>
+    <textarea class="q-input" placeholder="Your answer..."></textarea>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 5 of 5</div>
+    <div class="q-text">Are there any active MuleSoft integration projects currently in flight that modify OHM event schemas or depend on OHM event contracts?</div>
+    <div class="q-why">If another initiative is currently changing OHM's event contracts, the two projects need to be sequenced to avoid rework during the Oracle OMS migration window.</div>
+    <textarea class="q-input" placeholder="Your answer..."></textarea>
+  </div>
+
+  <div class="submit-section">
+    <div class="submit-text">
+      <h3>Ready to submit?</h3>
+      <p>Responses go directly to the Product Owner agent and are incorporated into the requirements spec. If you haven't been able to answer everything, submit what you have — we will follow up on gaps.</p>
+    </div>
+    <button class="submit-btn" onclick="alert('Responses submitted to Product Owner agent. Confirmation sent via ServiceNow task INIT-0061.')">Submit responses →</button>
+  </div>
+
+</div>
+
+<script>
+const reqs = document.querySelectorAll('.req-card').length;
+function react(btn, id, type) {
+  const card = document.getElementById(id);
+  const btns = card.querySelectorAll('.react-btn');
+  const wasActive = btn.classList.contains('active');
+  btns.forEach(b => b.classList.remove('active'));
+  const mod = document.getElementById('mod-' + id);
+  if (mod) mod.classList.remove('open');
+  if (!wasActive) {
+    btn.classList.add('active');
+    if (type === 'modify' && mod) mod.classList.add('open');
+  }
+  updateProg();
+}
+function setPri(pill) {
+  const pills = pill.closest('.pri-pills');
+  pills.querySelectorAll('.pri-pill').forEach(p => p.classList.remove('must','should','could','wont'));
+  const map = {'must have':'must','should have':'should','could have':'could','won\'t have':'wont'};
+  const cls = map[pill.textContent.toLowerCase()] || 'must';
+  pill.classList.add(cls);
+}
+function updateProg() {
+  const active = document.querySelectorAll('.react-btn.active').length;
+  const pct = Math.round((active / reqs) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+</script>
+</body>
+</html>

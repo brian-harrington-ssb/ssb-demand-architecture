@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Steering Brief — STEER-0001 — Walmart In-Cart Scheduling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #193054; --navy-light: #1e3a66; --navy-dark: #0f1f3a;
+  --sky: #6AB9E6; --gold: #FFD302; --gold-soft: #ffe066;
+  --bg: #FFFFFF; --bg-subtle: #F5F6F8; --text: #2C3E50; --text-muted: #6C757D;
+  --border: #E2E8F0; --success: #27AE60; --warning: #F39C12; --danger: #E74C3C;
+  --font-h: 'Playfair Display', Georgia, serif;
+  --font-b: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-b); color: var(--text); background: var(--bg-subtle); line-height: 1.55; }
+
+.page { max-width: 960px; margin: 32px auto; background: white; box-shadow: 0 4px 32px rgba(0,0,0,0.10); border-radius: 4px; overflow: hidden; }
+
+/* letterhead */
+.letterhead { background: var(--navy); padding: 28px 40px 0; }
+.lh-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.lh-brand { display: flex; align-items: center; gap: 14px; }
+.lh-logo { width: 36px; height: 36px; background: var(--gold); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-h); font-weight: 700; font-size: 16px; color: var(--navy); flex-shrink: 0; }
+.lh-brand-text .eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--gold); }
+.lh-brand-text .doc-type { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+.lh-meta { text-align: right; }
+.lh-meta .steer-id { font-family: monospace; font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.5px; }
+.lh-meta .meta-row { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+.lh-meta .meta-row span { color: rgba(255,255,255,0.8); font-weight: 500; }
+.lh-title { margin-top: 20px; padding-bottom: 24px; }
+.lh-title h1 { font-family: var(--font-h); font-size: 28px; font-weight: 700; color: white; line-height: 1.1; max-width: 620px; }
+.lh-title .subtitle { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 6px; }
+.lh-divider { height: 4px; background: linear-gradient(90deg, var(--gold) 0%, var(--sky) 100%); }
+
+/* status bar */
+.status-bar { display: flex; align-items: stretch; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+.sb-item { flex: 1; padding: 11px 18px; border-right: 1px solid var(--border); }
+.sb-item:last-child { border-right: none; }
+.sb-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 4px; }
+.sb-value { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+.sb-value.pending { color: var(--warning); display: flex; align-items: center; gap: 6px; }
+.sb-value.pending::before { content: ''; width: 6px; height: 6px; background: var(--warning); border-radius: 50%; flex-shrink: 0; }
+
+/* body */
+.brief-body { padding: 28px 40px 36px; }
+
+/* ask block */
+.ask-block { background: var(--navy); border-radius: 8px; padding: 22px 26px; margin-bottom: 24px; position: relative; overflow: hidden; }
+.ask-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+.ask-eyebrow { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--gold); margin-bottom: 8px; }
+.ask-text { font-size: 14px; color: rgba(255,255,255,0.9); line-height: 1.6; }
+.ask-text strong { color: white; }
+.ask-deadline { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,211,2,0.12); border: 1px solid rgba(255,211,2,0.3); border-radius: 4px; padding: 6px 12px; font-size: 11.5px; color: var(--gold-soft); font-weight: 500; }
+
+/* section label */
+.section-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; color: var(--sky); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* two-col */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+/* why block */
+.why-block { background: var(--bg-subtle); border-radius: 6px; padding: 14px 18px; }
+.why-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.why-item:last-child { margin-bottom: 0; }
+.why-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+/* demand summary */
+.demand-summary { font-size: 13px; line-height: 1.65; color: var(--text); border-left: 3px solid var(--sky); padding-left: 14px; }
+
+/* scorecard */
+.scorecard { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.scorecard-row { display: grid; grid-template-columns: 1fr 52px 48px 1fr; border-bottom: 1px solid var(--border); font-size: 12px; }
+.scorecard-row:last-child { border-bottom: none; }
+.scorecard-row.header { background: var(--navy); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+.scorecard-row.composite { background: #f0ebff; font-weight: 600; }
+.sc-cell { padding: 7px 10px; border-right: 1px solid var(--border); display: flex; align-items: center; }
+.sc-cell:last-child { border-right: none; }
+.scorecard-row.header .sc-cell { color: rgba(255,255,255,0.7); }
+.sc-score { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--navy); }
+.sc-band { display: inline-block; width: 20px; height: 20px; border-radius: 3px; font-weight: 700; font-size: 11px; text-align: center; line-height: 20px; }
+.sc-band.band-a { background: #e0f8e9; color: #155724; }
+.sc-band.band-b { background: #e8f4fd; color: #1a5276; }
+.sc-band.band-c { background: #fff3e0; color: #7d4e00; }
+.sc-band.band-d { background: #fce4ec; color: #880e2f; }
+.sc-rationale { font-size: 11.5px; color: var(--text-muted); }
+.score-note { font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 6px; padding: 6px 10px; background: var(--bg-subtle); border-radius: 4px; }
+
+/* portfolio */
+.portfolio-items { display: flex; flex-direction: column; gap: 7px; }
+.portfolio-item { display: flex; gap: 9px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.pi-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── COST & TIMELINE SECTION ── */
+.cost-timeline { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+.ct-header { background: var(--navy); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+.ct-header-left { display: flex; align-items: center; gap: 10px; }
+.ct-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: white; }
+.ct-actuals-badge { font-size: 10px; background: rgba(106,185,230,0.25); color: var(--sky); padding: 2px 9px; border-radius: 8px; font-weight: 600; }
+.ct-confidence { font-size: 10px; padding: 2px 9px; border-radius: 8px; font-weight: 600; }
+.ct-confidence.high { background: rgba(39,174,96,0.25); color: #7dffb3; }
+.ct-confidence.medium { background: rgba(243,156,18,0.25); color: var(--gold-soft); }
+.ct-confidence.low { background: rgba(231,76,60,0.25); color: #ff9999; }
+
+.ct-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.ct-panel { padding: 16px 18px; }
+.ct-panel:first-child { border-right: 1px solid var(--border); }
+.ct-panel-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.ct-panel-label .label-icon { font-size: 12px; }
+
+/* cost table */
+.ct-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ct-table th { text-align: left; padding: 5px 8px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.ct-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ct-table tr:last-child td { border-bottom: none; }
+.ct-table .scenario-label { font-weight: 600; color: var(--navy); font-size: 11px; }
+.ct-table .scenario-label.base { color: #1a5276; }
+.ct-table .money { font-family: monospace; font-weight: 600; font-size: 12px; }
+.ct-table .money.base { color: var(--navy); font-size: 13px; }
+.ct-table .payback { font-size: 11px; color: var(--text-muted); }
+.ct-table .payback.base { font-weight: 600; color: var(--navy); font-size: 12px; }
+.ct-table tr.base-row { background: #f0f7ff; }
+
+/* phase bar in timeline */
+.phase-bar { display: flex; gap: 2px; margin: 10px 0 6px; border-radius: 4px; overflow: hidden; height: 28px; }
+.phase-seg { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 0 4px; text-align: center; line-height: 1.2; }
+.ps-elab { background: #e8f4fd; color: #1a5276; }
+.ps-des  { background: #e8f8f0; color: #1a6e3e; }
+.ps-bld  { background: #fff3e0; color: #7d4e00; }
+.ps-dep  { background: #fce4ec; color: #880e2f; }
+.ps-hc   { background: #f3e5f5; color: #4a0070; }
+.phase-bar-labels { display: flex; gap: 2px; }
+.phase-bar-label { flex: 1; text-align: center; font-size: 9px; color: var(--text-muted); font-weight: 500; }
+
+.ct-caveat { margin-top: 10px; font-size: 11px; color: var(--text-muted); font-style: italic; padding: 6px 10px; background: var(--bg-subtle); border-radius: 4px; line-height: 1.5; }
+.ct-caveat strong { color: var(--text); font-style: normal; }
+
+.ct-low-confidence { background: #fff8e1; border: 1px solid #ffe082; border-radius: 4px; padding: 8px 12px; margin-top: 10px; font-size: 11.5px; color: #7d4e00; display: flex; gap: 8px; align-items: flex-start; }
+.ct-low-confidence .warn-icon { flex-shrink: 0; font-size: 13px; }
+
+.ct-basis { margin-top: 8px; font-size: 10.5px; color: var(--text-muted); }
+.ct-basis strong { color: var(--text); }
+
+/* options */
+.options-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.option-card { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.option-header { padding: 9px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; display: flex; align-items: center; gap: 8px; }
+.option-header .opt-num { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.opt-approve .option-header { background: #e0f8e9; color: #155724; }
+.opt-approve .option-header .opt-num { background: #155724; color: white; }
+.opt-defer .option-header { background: #fff3e0; color: #7d4e00; }
+.opt-defer .option-header .opt-num { background: #7d4e00; color: white; }
+.opt-decline .option-header { background: #fce4ec; color: #880e2f; }
+.opt-decline .option-header .opt-num { background: #880e2f; color: white; }
+.option-body { padding: 11px 12px; font-size: 12px; line-height: 1.5; }
+.option-body .opt-desc { color: var(--text); margin-bottom: 8px; font-weight: 500; }
+.option-body .opt-impl { color: var(--text-muted); font-size: 11.5px; padding-top: 7px; border-top: 1px solid var(--border); }
+.option-body .opt-impl-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); display: block; margin-bottom: 2px; }
+
+/* rec bar */
+.rec-bar { background: linear-gradient(90deg, var(--navy-dark), var(--navy)); border-radius: 6px; padding: 13px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.rec-tag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+.rec-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+.rec-text { font-size: 12.5px; color: rgba(255,255,255,0.88); line-height: 1.45; }
+
+
+
+/* footer */
+.brief-footer { background: var(--bg-subtle); border-top: 1px solid var(--border); padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+.footer-right { display: flex; gap: 20px; align-items: center; }
+.footer-right strong { color: var(--text); }
+.confidential-tag { background: var(--danger); color: white; padding: 2px 8px; border-radius: 3px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+
+@media print {
+  body { background: white; }
+  .page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; }
+}
+@media (max-width: 760px) {
+  .brief-body, .letterhead { padding: 20px; }
+  .two-col, .options-grid, .ct-body { grid-template-columns: 1fr; }
+  .ct-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- LETTERHEAD -->
+  <div class="letterhead">
+    <div class="lh-top">
+      <div class="lh-brand">
+        <div class="lh-logo">S</div>
+        <div class="lh-brand-text">
+          <div class="eyebrow">Serta Simmons Bedding</div>
+          <div class="doc-type">Leadership Steering Brief</div>
+        </div>
+      </div>
+      <div class="lh-meta">
+        <div class="steer-id">STEER-0001 · DEM-0042</div>
+        <div class="meta-row">Produced <span>08 May 2026</span></div>
+        <div class="meta-row">Status <span>Decision Pending</span></div>
+      </div>
+    </div>
+    <div class="lh-title">
+      <h1>Walmart In-Cart Scheduling</h1>
+      <div class="subtitle">Mandatory regulatory program — leadership decision required before pipeline entry</div>
+    </div>
+    <div class="lh-divider"></div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="sb-item">
+      <div class="sb-label">Escalation reason</div>
+      <div class="sb-value">Regulatory mandate · Critical complexity</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Demand type</div>
+      <div class="sb-value"><code>regulatory-compliance</code><br><strong>[Compliance &amp; Regulatory]</strong></div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Composite</div>
+      <div class="sb-value">Band B · Score 3.65</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Preliminary IT cost</div>
+      <div class="sb-value">$220K–$380K (base $290K)</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Estimated go-live</div>
+      <div class="sb-value">Q4 2026 (base) · Q1 2027 (conservative)</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Decision status</div>
+      <div class="sb-value pending">Awaiting leadership decision</div>
+    </div>
+  </div>
+
+  <!-- BRIEF BODY -->
+  <div class="brief-body">
+
+    <!-- THE ASK -->
+    <div class="ask-block">
+      <div class="ask-eyebrow">The Ask</div>
+      <p class="ask-text">
+        Leadership is asked to <strong>approve Walmart In-Cart Scheduling entering the architecture pipeline</strong> before it can proceed. This demand has been escalated because Walmart's SDAS program requirement carries regulatory and partner-commitment implications that exceed the standard scoring threshold for autonomous routing. A leadership decision is required to approve the investment and accept the associated risks.
+      </p>
+      <div class="ask-deadline">⏱ Decision needed at next scheduled leadership review — demand is on hold</div>
+    </div>
+
+    <!-- WHY + DEMAND SUMMARY -->
+    <div class="two-col">
+      <div>
+        <div class="section-label">Why leadership must decide</div>
+        <div class="why-block">
+          <div class="why-item"><div class="why-dot"></div><div>Walmart's SDAS program is a mandatory external requirement — non-participation risks the partnership and the 28% Walmart sales growth target for 2026</div></div>
+          <div class="why-item"><div class="why-dot"></div><div>Regulatory complexity rated <strong>Critical</strong> — SDAS compliance, EDI standards, and potential MLMQ API mandate require executive sign-off before architecture work begins</div></div>
+          <div class="why-item"><div class="why-dot"></div><div>Cross-portfolio impact on three active initiatives sharing the same integration layer — executive sequencing decision needed</div></div>
+          <div class="why-item"><div class="why-dot"></div><div>External dependency on RXO and Walmart MLMQ clarity — only leadership can accept the risk of starting before scope is confirmed</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Demand summary</div>
+        <p class="demand-summary">Walmart is launching in-cart scheduling for home delivery of large items, enabling customers to select preferred delivery windows at checkout. SSB must integrate with RXO (Walmart's logistics partner) to enable scheduling, tracking, and fulfillment while meeting SDAS program requirements. The demand was submitted by the eCommerce Sales team and is directly linked to the 2026 Walmart channel growth target. The goal is in-cart scheduling live before Q3 2026, meeting Walmart's SDAS compliance criteria.</p>
+      </div>
+    </div>
+
+    <!-- SCORECARD + PORTFOLIO -->
+    <div class="two-col">
+      <div>
+        <div class="section-label">Scoring summary</div>
+        <div class="scorecard">
+          <div class="scorecard-row header">
+            <div class="sc-cell">Dimension</div>
+            <div class="sc-cell">Score</div>
+            <div class="sc-cell">Band</div>
+            <div class="sc-cell">Rationale</div>
+          </div>
+          <div class="scorecard-row">
+            <div class="sc-cell">ROI</div>
+            <div class="sc-cell"><span class="sc-score">3</span></div>
+            <div class="sc-cell"><span class="sc-band band-b">B</span></div>
+            <div class="sc-cell sc-rationale">Mandatory floor — SDAS required regardless of ROI</div>
+          </div>
+          <div class="scorecard-row">
+            <div class="sc-cell">Strategic Alignment</div>
+            <div class="sc-cell"><span class="sc-score">5</span></div>
+            <div class="sc-cell"><span class="sc-band band-a">A</span></div>
+            <div class="sc-cell sc-rationale">Direct OKR link; 28% growth target; on roadmap</div>
+          </div>
+          <div class="scorecard-row">
+            <div class="sc-cell">Delivery Risk</div>
+            <div class="sc-cell"><span class="sc-score">4</span></div>
+            <div class="sc-cell"><span class="sc-band band-c">C</span></div>
+            <div class="sc-cell sc-rationale">External partner dependencies not yet confirmed</div>
+          </div>
+          <div class="scorecard-row">
+            <div class="sc-cell">Dependency Impact</div>
+            <div class="sc-cell"><span class="sc-score">3</span></div>
+            <div class="sc-cell"><span class="sc-band band-b">B</span></div>
+            <div class="sc-cell sc-rationale">Shared integration layer — 3 active initiatives</div>
+          </div>
+          <div class="scorecard-row composite">
+            <div class="sc-cell"><strong>Composite</strong></div>
+            <div class="sc-cell"><span class="sc-score">3.65</span></div>
+            <div class="sc-cell"><span class="sc-band band-b">B</span></div>
+            <div class="sc-cell sc-rationale"><strong>Band B — escalated on regulatory override</strong></div>
+          </div>
+        </div>
+        <div class="score-note">ROI floored at 3 — mandatory SDAS requirement; sourced from regulatory-body mandate.</div>
+      </div>
+      <div>
+        <div class="section-label">Portfolio context</div>
+        <div class="portfolio-items">
+          <div class="portfolio-item"><div class="pi-icon">📌</div><div><strong>On technology roadmap</strong> — Walmart channel integration is a named FY2026 roadmap item. Delay shifts roadmap.</div></div>
+          <div class="portfolio-item"><div class="pi-icon">⚡</div><div><strong>High-value flag</strong> — Strategic alignment 5, executive sponsor (Tara Sheeley), regulatory mandate, urgency high.</div></div>
+          <div class="portfolio-item"><div class="pi-icon">🔗</div><div><strong>Active initiative conflicts</strong> — Shares integration layer with DTC Trade Program (INIT-0023) and Target+ (INIT-0031). Sequencing decision needed before Phase 2 resources are allocated.</div></div>
+          <div class="portfolio-item"><div class="pi-icon">⚖️</div><div><strong>Portfolio balance</strong> — 42% of active pipeline is channel/marketplace. This demand adds to that concentration.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRELIMINARY COST & TIMELINE -->
+    <div class="section-label">Preliminary cost &amp; timeline</div>
+    <div class="cost-timeline">
+      <div class="ct-header">
+        <div class="ct-header-left">
+          <div class="ct-title">Phase 0 preliminary estimate</div>
+          <div class="ct-actuals-badge">Based on ServiceNow actuals</div>
+        </div>
+        <div class="ct-confidence medium">Medium confidence</div>
+      </div>
+      <div class="ct-body">
+
+        <!-- Cost panel -->
+        <div class="ct-panel">
+          <div class="ct-panel-label"><span class="label-icon">💰</span> Investment estimate (USD)</div>
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>IT Delivery</th>
+                <th>3yr Total Cost</th>
+                <th>3yr Benefit</th>
+                <th>Payback</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="scenario-label">Conservative</td>
+                <td class="money">$380K</td>
+                <td class="money">$520K</td>
+                <td class="money">$610K</td>
+                <td class="payback">~24 mo</td>
+              </tr>
+              <tr class="base-row">
+                <td class="scenario-label base">Base ★</td>
+                <td class="money base">$290K</td>
+                <td class="money base">$410K</td>
+                <td class="money base">$890K</td>
+                <td class="payback base">~14 mo</td>
+              </tr>
+              <tr>
+                <td class="scenario-label">Optimistic</td>
+                <td class="money">$220K</td>
+                <td class="money">$310K</td>
+                <td class="money">$1.1M</td>
+                <td class="payback">~10 mo</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ct-basis"><strong>Actuals basis:</strong> SN-0183 (Shopify B2B integration, 2024, $265K actual), SN-0197 (Target+ channel connect, 2025, $318K actual)</div>
+          <div class="ct-caveat"><strong>Caveat:</strong> MLMQ API scope not confirmed — if Walmart mandates full MLMQ, delivery cost increases by an estimated $60K–$120K and adds 4–6 weeks to Build &amp; Test.</div>
+        </div>
+
+        <!-- Timeline panel -->
+        <div class="ct-panel">
+          <div class="ct-panel-label"><span class="label-icon">📅</span> Delivery timeline (base scenario)</div>
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Earliest start</th>
+                <th>Estimated go-live</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="scenario-label">Conservative</td>
+                <td>Jun 2026</td>
+                <td>Q1 2027</td>
+                <td class="payback">~28 wks</td>
+              </tr>
+              <tr class="base-row">
+                <td class="scenario-label base">Base ★</td>
+                <td>Jun 2026</td>
+                <td><strong>Q4 2026</strong></td>
+                <td class="payback base">~22 wks</td>
+              </tr>
+              <tr>
+                <td class="scenario-label">Optimistic</td>
+                <td>Jun 2026</td>
+                <td>Q3 2026</td>
+                <td class="payback">~17 wks</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Phase bar -->
+          <div style="margin-top:12px">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:5px">Base scenario — phase breakdown</div>
+            <div class="phase-bar">
+              <div class="phase-seg ps-elab" style="flex:2">Elab<br>3w</div>
+              <div class="phase-seg ps-des"  style="flex:2">Design<br>3w</div>
+              <div class="phase-seg ps-bld"  style="flex:5">Build &amp; Test<br>10w</div>
+              <div class="phase-seg ps-dep"  style="flex:2">Deploy<br>3w</div>
+              <div class="phase-seg ps-hc"   style="flex:2">HC<br>3w</div>
+            </div>
+          </div>
+
+          <div class="ct-basis" style="margin-top:8px"><strong>Actuals basis:</strong> SN-0183 (22 wks actual), SN-0197 (26 wks actual) · Capacity slot: Phase 2 frees June 2026 after INIT-0031 moves to Phase 3</div>
+          <div class="ct-caveat"><strong>Caveat:</strong> Timeline contingent on Walmart MLMQ confirmation by end of Elaboration and RXO API readiness. Delay in either shifts go-live to Q1 2027.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="section-label">Options for leadership</div>
+    <div class="options-grid">
+      <div class="option-card opt-approve">
+        <div class="option-header"><div class="opt-num">1</div> Approve</div>
+        <div class="option-body">
+          <div class="opt-desc">Proceed to Elaboration from June 2026. Base cost $290K IT delivery. Target go-live Q4 2026.</div>
+          <div class="opt-impl">
+            <span class="opt-impl-label">Implication</span>
+            CapEx $290K (base). Sequencing decision on INIT-0023/0031 required alongside. MLMQ scope confirmed in Elaboration before full commitment.
+          </div>
+        </div>
+      </div>
+      <div class="option-card opt-defer">
+        <div class="option-header"><div class="opt-num">2</div> Defer</div>
+        <div class="option-body">
+          <div class="opt-desc">Hold until Walmart confirms MLMQ scope. Re-submit Q3 2026.</div>
+          <div class="opt-impl">
+            <span class="opt-impl-label">Implication</span>
+            28% Walmart growth target at risk. SDAS non-compliance during deferral. Go-live slips to Q1–Q2 2027 at earliest.
+          </div>
+        </div>
+      </div>
+      <div class="option-card opt-decline">
+        <div class="option-header"><div class="opt-num">3</div> Decline</div>
+        <div class="option-body">
+          <div class="opt-desc">SSB does not participate in Walmart SDAS in-cart scheduling.</div>
+          <div class="opt-impl">
+            <span class="opt-impl-label">Implication</span>
+            Loss of in-cart scheduling capability. 28% channel growth target not achievable. Permanent SDAS non-compliance; Walmart partnership risk.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECOMMENDATION -->
+    <div class="rec-bar">
+      <div class="rec-tag">Agent recommendation</div>
+      <div class="rec-divider"></div>
+      <div class="rec-text">Approve with conditions: proceed to Elaboration from June 2026 at base cost of $290K, contingent on a sequencing decision alongside INIT-0023 and INIT-0031. MLMQ scope to be confirmed in Elaboration before full Build &amp; Test commitment — this reduces the cost risk from $290K to $220K if MLMQ is not mandated.</div>
+    </div>
+
+
+  </div><!-- /brief-body -->
+
+  <!-- FOOTER -->
+  <div class="brief-footer">
+    <div>Generated by SSB Architecture Agent Suite · STEER-0001 · 08 May 2026</div>
+    <div class="footer-right">
+      <span>Benefit owner <strong>Tara Sheeley, Director Sr. Sales</strong></span>
+      <span>Submitted by <strong>eCommerce Sales</strong></span>
+      <span class="confidential-tag">Confidential</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

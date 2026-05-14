@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Architecture Agent Suite — Executive Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #193054; --navy-mid: #1e3a66; --navy-dark: #0f1f3a;
+  --sky: #6AB9E6; --gold: #FFD302; --gold-soft: #ffe066;
+  --bg: #F4F6FA; --card: #FFFFFF;
+  --text: #1A2333; --muted: #64748B; --border: #E2E8F0;
+  --green: #059669; --green-bg: #ECFDF5; --green-border: #6EE7B7;
+  --teal: #0F6E56; --teal-bg: #E1F5EE;
+  --amber: #D97706; --amber-bg: #FFFBEB; --amber-border: #FCD34D;
+  --font-h: 'Playfair Display', Georgia, serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
+}
+@media print { body { background: white; } .page { box-shadow: none; max-width: 100%; } }
+html { font-size: 14px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-b); background: var(--bg); color: var(--text); line-height: 1.5; }
+
+.page { max-width: 920px; margin: 24px auto; background: white; box-shadow: 0 4px 40px rgba(0,0,0,.10); border-radius: 4px; overflow: hidden; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, #1a4a8a 100%);
+  padding: 36px 44px 30px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -40px; right: -50px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(106,185,230,.12) 0%, transparent 70%);
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; position: relative; z-index: 1; }
+.hero-brand .eyebrow { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: var(--gold); margin-bottom: 8px; }
+.hero-brand h1 { font-family: var(--font-h); font-size: 30px; font-weight: 400; color: white; line-height: 1.1; max-width: 500px; }
+.hero-meta { text-align: right; flex-shrink: 0; }
+.hero-meta .date { font-size: 11px; color: rgba(255,255,255,.5); margin-bottom: 6px; }
+.hero-meta .version { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; background: rgba(255,211,2,.15); color: var(--gold); border: 1px solid rgba(255,211,2,.3); padding: 3px 10px; border-radius: 10px; }
+.hero-sub { font-size: 13px; color: rgba(255,255,255,.65); line-height: 1.5; max-width: 620px; margin-top: 16px; position: relative; z-index: 1; }
+.hero::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--sky), transparent); }
+
+/* ── STAT BAR ── */
+.stat-bar { background: #F8FAFC; border-bottom: 1px solid var(--border); display: flex; }
+.stat { flex: 1; padding: 14px 16px; border-right: 1px solid var(--border); text-align: center; }
+.stat:last-child { border-right: none; }
+.stat-num { font-family: var(--font-h); font-size: 24px; color: var(--navy); line-height: 1; margin-bottom: 4px; }
+.stat-num span { font-size: 14px; color: var(--muted); }
+.stat-label { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+
+/* ── BODY ── */
+.body { padding: 28px 44px 32px; }
+
+.section-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.section { margin-bottom: 24px; }
+.section:last-child { margin-bottom: 0; }
+
+/* ── BENEFITS ── */
+.benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.benefit {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1px solid var(--amber-border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.benefit::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--amber));
+}
+.benefit-stat {
+  font-family: var(--font-h);
+  font-size: 18px;
+  font-weight: 600;
+  color: #7d4e00;
+  line-height: 1.1;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.benefit-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+.benefit-text {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* ── PIPELINE ── */
+.pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.phase-box { padding: 12px 10px; border-radius: 6px; text-align: center; border: 1px solid var(--border); background: #F8FAFC; }
+.phase-box.done { background: var(--green-bg); border-color: var(--green-border); }
+.phase-box.focus { background: var(--navy); border-color: var(--navy); color: white; }
+.phase-box.todo { background: white; border-color: var(--border); }
+.phase-num { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+.phase-box.focus .phase-num { color: var(--gold); }
+.phase-box.done .phase-num { color: var(--green); }
+.phase-name { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+.phase-box.focus .phase-name { color: white; }
+.phase-status { font-size: 10px; color: var(--muted); }
+.phase-box.focus .phase-status { color: rgba(255,255,255,.7); }
+.phase-box.done .phase-status { color: var(--green); }
+
+/* ── SCORE / CLASSIFICATION ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 16px; }
+.card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--navy); margin-bottom: 12px; }
+
+.score-row { margin-bottom: 8px; font-size: 12px; }
+.score-row:last-child { margin-bottom: 0; }
+.score-name { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.score-name span:first-child { color: var(--text); font-weight: 500; }
+.score-name span:first-child em { color: var(--muted); font-style: normal; font-size: 10px; }
+.score-pct { font-family: var(--font-h); font-size: 13px; color: var(--navy); font-weight: 600; }
+.score-bar { background: #EEF2F6; height: 6px; border-radius: 3px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 3px; }
+
+.class-chip { display: flex; gap: 10px; padding: 8px 10px; border-radius: 5px; font-size: 12px; align-items: flex-start; margin-bottom: 5px; }
+.class-chip:last-child { margin-bottom: 0; }
+.cc-icon { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; margin-top: 1px; }
+.cc-text strong { display: block; color: var(--navy); font-weight: 600; font-size: 12px; margin-bottom: 1px; }
+.cc-text span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+/* ── CAPABILITIES ── */
+.cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cap { padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px; background: #FAFBFD; }
+.cap-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--sky); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.cap-icon.gold { background: var(--gold); color: var(--navy); }
+.cap-icon.green { background: var(--green); }
+.cap-icon.navy { background: var(--navy); }
+.cap-label { font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; line-height: 1.3; }
+.cap-text { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.cap-text code { font-family: ui-monospace, monospace; font-size: 10.5px; background: #EEF2F6; padding: 0 4px; border-radius: 3px; color: var(--navy); }
+
+/* ── SLA ── */
+.sla-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sla-tile { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 6px; padding: 12px; text-align: center; }
+.sla-time { font-family: var(--font-h); font-size: 22px; color: var(--green); line-height: 1; margin-bottom: 4px; }
+.sla-time .unit { font-size: 12px; color: var(--muted); }
+.sla-step { font-size: 10px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: .6px; }
+
+/* ── INTEGRATIONS ── */
+.integ-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.integ { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: #F8FAFC; text-align: center; }
+.integ.planned { border-style: dashed; background: white; }
+.integ-name { font-size: 11px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+.integ.planned .integ-name { color: var(--muted); }
+.integ-status { font-size: 9.5px; color: var(--muted); }
+.integ-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 4px; vertical-align: middle; }
+.integ.planned .integ-dot { background: var(--amber); }
+
+/* ── FOOTER ── */
+.footer { background: var(--navy); color: rgba(255,255,255,.7); padding: 18px 44px; display: flex; justify-content: space-between; gap: 20px; align-items: center; font-size: 11px; flex-wrap: wrap; }
+.footer-meta strong { color: white; font-weight: 600; }
+.footer-meta code { color: var(--gold-soft); font-family: ui-monospace, monospace; font-size: 11px; }
+.next-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.ns-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; font-size: 11px; font-weight: 500; color: white; }
+.ns-num { width: 16px; height: 16px; background: var(--gold); color: var(--navy); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
+
+@media (max-width: 720px) {
+  .stat-bar, .pipeline, .two-col, .cap-grid, .sla-row, .integ-row, .benefits-grid { grid-template-columns: 1fr; }
+  .stat-bar { display: grid; }
+  .footer { flex-direction: column; align-items: flex-start; }
+  .body, .hero, .footer { padding: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-brand">
+        <div class="eyebrow">Serta Simmons Bedding · IT Architecture</div>
+        <h1>Architecture Agent Suite</h1>
+      </div>
+      <div class="hero-meta">
+        <div class="date">9 May 2026</div>
+        <span class="version">v2.0.39</span>
+      </div>
+    </div>
+    <div class="hero-sub">Multi-agent AI pipeline that takes a demand from ServiceNow intake to a developer-ready handoff bundle. Phase 0 production-ready · Phases 1–2 fully specified.</div>
+  </div>
+
+  <!-- STAT BAR -->
+  <div class="stat-bar">
+    <div class="stat"><div class="stat-num">44</div><div class="stat-label">Agents</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Phases</div></div>
+    <div class="stat"><div class="stat-num">71</div><div class="stat-label">Gate checks</div></div>
+    <div class="stat"><div class="stat-num">5<span> days</span></div><div class="stat-label">Phase 0 SLA</div></div>
+    <div class="stat"><div class="stat-num">134</div><div class="stat-label">Files in repo</div></div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- WHAT IT DOES + BENEFITS -->
+    <div class="section">
+      <div class="section-label">What it does</div>
+      <p style="font-size:13px;line-height:1.6;color:var(--text);margin-bottom:18px">
+        Accelerates SSB's architecture demand planning process and produces the
+        complete set of artifacts a delivery team needs to start building. Every
+        demand that enters ServiceNow is scored, classified, and routed through
+        five quality-gated phases — emerging on the other side as a developer-ready
+        handoff bundle: solution architecture, integration contracts, component
+        specs, compliance contract, and traceability from business problem to code.
+      </p>
+
+      <div class="section-label">Benefits to SSB</div>
+      <div class="benefits-grid">
+        <div class="benefit">
+          <div class="benefit-stat">Many Weeks → Days</div>
+          <div class="benefit-label">Demand planning velocity</div>
+          <div class="benefit-text">Architecture demand planning compressed from weeks of manual triage and review meetings to a 5-business-day SLA — every demand scored, classified, and routed.</div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-stat">Day 1</div>
+          <div class="benefit-label">Delivery teams build, not plan</div>
+          <div class="benefit-text">Delivery teams receive a complete handoff bundle — solution design, contracts, component specs, deployment strategy, traceability — and start building immediately.</div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-stat">Zero</div>
+          <div class="benefit-label">Ambiguity at handoff</div>
+          <div class="benefit-text">Every requirement traces to a component, every component to a contract, every contract to acceptance criteria. Developers don't ask "what does this mean" — it's already documented.</div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-stat">Branded</div>
+          <div class="benefit-label">SSB-quality deliverables</div>
+          <div class="benefit-text">Solution Approach, Business Case, Steering Briefs, and Phase Reports produced as branded HTML — stakeholder-ready without architects spending days on document polish.</div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-stat">Strategy-led</div>
+          <div class="benefit-label">Capacity goes where it matters</div>
+          <div class="benefit-text">Strategic impact and financial impact share the top weight (30% each). Demands must justify themselves on both business value and strategic alignment — not just one or the other.</div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-stat">Architects</div>
+          <div class="benefit-label">Focused on architecture</div>
+          <div class="benefit-text">Small CapEx work auto-routes to delivery as enhancements. OpEx maintenance gets operational approval. Architects' time goes to the design work that actually needs them.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="section">
+      <div class="section-label">Pipeline status</div>
+      <div class="pipeline">
+        <div class="phase-box focus"><div class="phase-num">Phase 0</div><div class="phase-name">Demand Intake</div><div class="phase-status">Production-ready</div></div>
+        <div class="phase-box done"><div class="phase-num">Phase 1</div><div class="phase-name">Requirements</div><div class="phase-status">Specified ✓</div></div>
+        <div class="phase-box done"><div class="phase-num">Phase 2</div><div class="phase-name">Architecture</div><div class="phase-status">Specified ✓</div></div>
+        <div class="phase-box todo"><div class="phase-num">Phase 3</div><div class="phase-name">Compliance</div><div class="phase-status">Agent shells</div></div>
+        <div class="phase-box todo"><div class="phase-num">Phase 4</div><div class="phase-name">Handoff</div><div class="phase-status">Agent shells</div></div>
+      </div>
+    </div>
+
+    <!-- SCORING + CLASSIFICATION -->
+    <div class="section">
+      <div class="section-label">Phase 0 — how it scores and routes</div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Composite score · 4 dimensions in parallel</div>
+          <div class="score-row">
+            <div class="score-name"><span>Strategic impact</span><span class="score-pct">30%</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:100%;background:var(--gold)"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-name"><span>Financial impact</span><span class="score-pct">30%</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:100%;background:var(--sky)"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-name"><span>Execution feasibility</span><span class="score-pct">20%</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:67%;background:#5DCAA5"></div></div>
+          </div>
+          <div class="score-row">
+            <div class="score-name"><span>Risk avoidance</span><span class="score-pct">20%</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:67%;background:#9CA3AF"></div></div>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px">ROI inputs — who provides what</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">
+              <div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:5px;padding:7px 9px">
+                <div style="font-weight:700;color:var(--teal);margin-bottom:3px">Submitter provides</div>
+                <div style="color:var(--text)">Benefit type · magnitude · confidence level · desired completion date</div>
+              </div>
+              <div style="background:var(--sky-bg,#EFF9FF);border:1px solid #B3DFF4;border-radius:5px;padding:7px 9px">
+                <div style="font-weight:700;color:#0C447C;margin-bottom:3px">Pipeline derives</div>
+                <div style="color:var(--text)">IT delivery cost · effort baseline · TCO · payback — from SN actuals</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">5 routing outcomes</div>
+          <div class="class-chip" style="background:var(--green-bg)">
+            <div class="cc-icon" style="background:var(--green)">→</div>
+            <div class="cc-text"><strong>Proceed</strong><span>Band A/B · &gt;160hrs · full pipeline</span></div>
+          </div>
+          <div class="class-chip" style="background:#EAF3DE">
+            <div class="cc-icon" style="background:#639922">⚡</div>
+            <div class="cc-text"><strong>CapEx Enhancement</strong><span>≤160hrs · brief direct to delivery team</span></div>
+          </div>
+          <div class="class-chip" style="background:var(--amber-bg)">
+            <div class="cc-icon" style="background:var(--amber)">○</div>
+            <div class="cc-text"><strong>OpEx Standard Change</strong><span>≤160hrs · operational approval, no pipeline</span></div>
+          </div>
+          <div class="class-chip" style="background:#FCEBEB">
+            <div class="cc-icon" style="background:#E24B4A">↑</div>
+            <div class="cc-text"><strong>Mandatory tier</strong><span>Verified regulatory · auto-prioritized · leadership notified</span></div>
+          </div>
+          <div class="class-chip" style="background:#F1F5F9">
+            <div class="cc-icon" style="background:#64748B">⏸</div>
+            <div class="cc-text"><strong>Defer / reject</strong><span>Band C/D · with structured coaching response</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLA -->
+    <div class="section">
+      <div class="section-label">Phase 0 SLA · clock pauses on submitter and human reviewer waits</div>
+      <div class="sla-row">
+        <div class="sla-tile"><div class="sla-time">24<span class="unit"> hr</span></div><div class="sla-step">Questionnaire sent</div></div>
+        <div class="sla-tile"><div class="sla-time">48<span class="unit"> hr</span></div><div class="sla-step">Scoring complete</div></div>
+        <div class="sla-tile"><div class="sla-time">72<span class="unit"> hr</span></div><div class="sla-step">Routing decided</div></div>
+        <div class="sla-tile"><div class="sla-time">5<span class="unit"> days</span></div><div class="sla-step">Total Phase 0</div></div>
+      </div>
+    </div>
+
+    <!-- KEY CAPABILITIES -->
+    <div class="section">
+      <div class="section-label">Key capabilities</div>
+      <div class="cap-grid">
+        <div class="cap"><div class="cap-icon">B</div><div class="cap-label">Brownfield/greenfield</div><div class="cap-text">Auto-classified via Ardoq. Triggers early architect involvement.</div></div>
+        <div class="cap"><div class="cap-icon">V</div><div class="cap-label">Vendor engagement at Phase 0</div><div class="cap-text">Sourcing, Legal, Security briefed early. Reviews in parallel.</div></div>
+        <div class="cap"><div class="cap-icon navy">23</div><div class="cap-label">23-point quality gate</div><div class="cap-text">Validates classification, funding, owner, notifications, SLA.</div></div>
+        <div class="cap"><div class="cap-icon gold">★</div><div class="cap-label">Enterprise initiative labels</div><div class="cap-text">SSB code + 12-type label, e.g. <code>enhance-existing</code> [Brownfield Integration].</div></div>
+        <div class="cap"><div class="cap-icon gold">P</div><div class="cap-label">Phase reports at every gate</div><div class="cap-text">Branded HTML PHSR-XXXX dispatched before next phase starts.</div></div>
+        <div class="cap"><div class="cap-icon green">L</div><div class="cap-label">Field legend in every report</div><div class="cap-text">Plain-language definitions for every score, band, and field.</div></div>
+        <div class="cap"><div class="cap-icon navy">∅</div><div class="cap-label">No dead ends</div><div class="cap-text">Every path has a timeout. Auto-close, escalate, or reassign.</div></div>
+        <div class="cap"><div class="cap-icon">C</div><div class="cap-label">Coaching on rejection</div><div class="cap-text">Specific OKR IDs, principle gaps, re-submission criteria.</div></div>
+        <div class="cap"><div class="cap-icon">!</div><div class="cap-label">IT leader notifications</div><div class="cap-text">Domain leaders informed at every gate. RACI: Informed.</div></div>
+      </div>
+    </div>
+
+    <!-- INTEGRATIONS -->
+    <div class="section">
+      <div class="section-label">Integrations</div>
+      <div class="integ-row">
+        <div class="integ"><div class="integ-name"><span class="integ-dot"></span>Ardoq MCP</div><div class="integ-status">Stakeholders · brownfield · capabilities</div></div>
+        <div class="integ"><div class="integ-name"><span class="integ-dot"></span>ServiceNow MCP</div><div class="integ-status">Demands · actuals · tasks · approvals</div></div>
+        <div class="integ planned"><div class="integ-name"><span class="integ-dot"></span>SharePoint</div><div class="integ-status">HTML deliverable publishing</div></div>
+        <div class="integ planned"><div class="integ-name"><span class="integ-dot"></span>M365 — planned</div><div class="integ-status">54 messages drafted via Outlook</div></div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-meta"><strong>v2.2.0</strong> · SSB adaptation · 284 files</div>
+    <div class="next-steps">
+      <span class="ns-pill"><span class="ns-num">1</span>Pilot validation — 27 projects (T44)</span>
+      <span class="ns-pill"><span class="ns-num">2</span>Ardoq MCP integration (T50)</span>
+      <span class="ns-pill"><span class="ns-num">3</span>Scoring legend rewrite (T49)</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

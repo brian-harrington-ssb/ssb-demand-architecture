@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Steering Brief — STEER-0002 — OHM to Oracle OMS Migration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #193054; --navy-light: #1e3a66; --navy-dark: #0f1f3a;
+  --sky: #6AB9E6; --gold: #FFD302; --gold-soft: #ffe066;
+  --bg: #FFFFFF; --bg-subtle: #F5F6F8; --text: #2C3E50; --text-muted: #6C757D;
+  --border: #E2E8F0; --success: #27AE60; --warning: #F39C12; --danger: #E74C3C;
+  --font-h: 'Playfair Display', Georgia, serif;
+  --font-b: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-b); color: var(--text); background: var(--bg-subtle); line-height: 1.55; }
+.page { max-width: 960px; margin: 32px auto; background: white; box-shadow: 0 4px 32px rgba(0,0,0,.10); border-radius: 4px; overflow: hidden; }
+
+/* letterhead */
+.letterhead { background: var(--navy); padding: 28px 40px 0; }
+.lh-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.lh-brand { display: flex; align-items: center; gap: 14px; }
+.lh-logo { width: 36px; height: 36px; background: var(--gold); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-h); font-weight: 700; font-size: 16px; color: var(--navy); flex-shrink: 0; }
+.lh-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--gold); }
+.lh-doctype { font-size: 12px; color: rgba(255,255,255,.6); margin-top: 3px; }
+.lh-meta { text-align: right; }
+.lh-steer-id { font-family: monospace; font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: .5px; }
+.lh-meta-row { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 3px; }
+.lh-meta-row span { color: rgba(255,255,255,.8); font-weight: 500; }
+.lh-title { margin-top: 20px; padding-bottom: 24px; }
+.lh-title h1 { font-family: var(--font-h); font-size: 28px; font-weight: 700; color: white; line-height: 1.1; max-width: 640px; }
+.lh-subtitle { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 6px; }
+.lh-rule { height: 4px; background: linear-gradient(90deg, var(--gold) 0%, var(--sky) 100%); }
+
+/* status bar */
+.status-bar { display: flex; align-items: stretch; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+.sb { flex: 1; padding: 11px 18px; border-right: 1px solid var(--border); }
+.sb:last-child { border-right: none; }
+.sb-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 4px; }
+.sb-value { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+.sb-pending { color: var(--warning); display: flex; align-items: center; gap: 6px; }
+.sb-pending::before { content: ''; width: 6px; height: 6px; background: var(--warning); border-radius: 50%; flex-shrink: 0; }
+
+/* body */
+.body { padding: 28px 40px 36px; }
+
+/* ask block */
+.ask-block { background: var(--navy); border-radius: 8px; padding: 22px 26px; margin-bottom: 24px; position: relative; overflow: hidden; }
+.ask-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+.ask-eyebrow { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--gold); margin-bottom: 8px; }
+.ask-text { font-size: 14px; color: rgba(255,255,255,.9); line-height: 1.6; }
+.ask-text strong { color: white; }
+.ask-deadline { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,211,2,.12); border: 1px solid rgba(255,211,2,.3); border-radius: 4px; padding: 6px 12px; font-size: 11.5px; color: var(--gold-soft); font-weight: 500; }
+
+/* section label */
+.section-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; color: var(--sky); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* two-col */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+/* why block */
+.why-block { background: var(--bg-subtle); border-radius: 6px; padding: 14px 18px; }
+.why-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.5; }
+.why-item:last-child { margin-bottom: 0; }
+.why-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+/* demand summary */
+.demand-summary { font-size: 13px; line-height: 1.65; color: var(--text); border-left: 3px solid var(--sky); padding-left: 14px; }
+
+/* scorecard */
+.scorecard { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.sc-row { display: grid; grid-template-columns: 1fr 52px 48px 1fr; border-bottom: 1px solid var(--border); font-size: 12px; }
+.sc-row:last-child { border-bottom: none; }
+.sc-row.hdr { background: var(--navy); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+.sc-row.composite { background: #f0f7ff; font-weight: 600; }
+.sc-cell { padding: 7px 10px; border-right: 1px solid var(--border); display: flex; align-items: center; }
+.sc-cell:last-child { border-right: none; }
+.sc-row.hdr .sc-cell { color: rgba(255,255,255,.7); }
+.sc-score { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--navy); }
+.sc-band { display: inline-block; width: 20px; height: 20px; border-radius: 3px; font-weight: 700; font-size: 11px; text-align: center; line-height: 20px; }
+.band-a { background: #e0f8e9; color: #155724; }
+.band-b { background: #e8f4fd; color: #1a5276; }
+.sc-rationale { font-size: 11.5px; color: var(--text-muted); }
+.score-note { font-size: 11px; color: var(--text-muted); font-style: italic; padding: 6px 10px; background: var(--bg-subtle); border-radius: 4px; margin-bottom: 20px; }
+
+/* portfolio */
+.portfolio-item { display: flex; gap: 9px; font-size: 12.5px; line-height: 1.5; margin-bottom: 7px; }
+.pi-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+/* cost & timeline */
+.ct-box { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+.ct-hdr { background: var(--navy); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+.ct-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: white; }
+.ct-badge { font-size: 10px; padding: 2px 9px; border-radius: 8px; font-weight: 600; }
+.ct-actuals { background: rgba(106,185,230,.25); color: var(--sky); }
+.ct-conf-med { background: rgba(243,156,18,.25); color: var(--gold-soft); }
+.ct-panels { display: grid; grid-template-columns: 1fr 1fr; }
+.ct-panel { padding: 16px 18px; }
+.ct-panel:first-child { border-right: 1px solid var(--border); }
+.ct-panel-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 10px; }
+.ct-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ct-table th { text-align: left; padding: 5px 8px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.ct-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ct-table tr:last-child td { border-bottom: none; }
+.ct-table tr.base { background: #f0f7ff; }
+.sc-lbl { font-weight: 600; color: var(--navy); font-size: 11px; }
+.sc-lbl.base { color: #1a5276; }
+.mono { font-family: monospace; font-weight: 600; font-size: 12px; }
+.mono.base { color: var(--navy); font-size: 13px; }
+.payback { font-size: 11px; color: var(--text-muted); }
+.payback.base { font-weight: 600; color: var(--navy); font-size: 12px; }
+.phase-bar { display: flex; gap: 2px; margin: 10px 0 4px; border-radius: 4px; overflow: hidden; height: 26px; }
+.ph { display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; text-align: center; line-height: 1.2; padding: 0 3px; }
+.ph-e { background: #e8f4fd; color: #1a5276; flex: 4; }
+.ph-d { background: #e8f8f0; color: #1a6e3e; flex: 6; }
+.ph-b { background: #fff3e0; color: #7d4e00; flex: 16; }
+.ph-p { background: #fce4ec; color: #880e2f; flex: 4; }
+.ph-h { background: #f3e5f5; color: #4a0070; flex: 4; }
+.ct-caveat { margin-top: 10px; font-size: 11px; color: var(--text-muted); font-style: italic; padding: 6px 10px; background: var(--bg-subtle); border-radius: 4px; line-height: 1.5; }
+.ct-caveat strong { color: var(--text); font-style: normal; }
+.ct-basis { margin-top: 8px; font-size: 10.5px; color: var(--text-muted); }
+.ct-basis strong { color: var(--text); }
+
+/* options */
+.options-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.opt-card { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.opt-hdr { padding: 9px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; display: flex; align-items: center; gap: 8px; }
+.opt-num { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.opt-approve .opt-hdr { background: #e0f8e9; color: #155724; }
+.opt-approve .opt-num { background: #155724; color: white; }
+.opt-defer .opt-hdr { background: #fff3e0; color: #7d4e00; }
+.opt-defer .opt-num { background: #7d4e00; color: white; }
+.opt-decline .opt-hdr { background: #fce4ec; color: #880e2f; }
+.opt-decline .opt-num { background: #880e2f; color: white; }
+.opt-body { padding: 11px 12px; font-size: 12px; line-height: 1.5; }
+.opt-desc { color: var(--text); margin-bottom: 8px; font-weight: 500; }
+.opt-impl { color: var(--text-muted); font-size: 11.5px; padding-top: 7px; border-top: 1px solid var(--border); }
+.opt-impl-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--text-muted); display: block; margin-bottom: 2px; }
+
+/* rec bar */
+.rec-bar { background: linear-gradient(90deg, var(--navy-dark), var(--navy)); border-radius: 6px; padding: 13px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.rec-tag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+.rec-divider { width: 1px; height: 22px; background: rgba(255,255,255,.2); flex-shrink: 0; }
+.rec-text { font-size: 12.5px; color: rgba(255,255,255,.88); line-height: 1.45; }
+
+/* decision boxes */
+.decision-boxes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.dec-box { border: 1.5px dashed var(--border); border-radius: 6px; padding: 16px; min-height: 72px; }
+.dec-box-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; }
+.dec-box-hint { font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+/* footer */
+.brief-footer { background: var(--bg-subtle); border-top: 1px solid var(--border); padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+.footer-right { display: flex; gap: 20px; align-items: center; }
+.footer-right strong { color: var(--text); }
+.conf-tag { background: var(--danger); color: white; padding: 2px 8px; border-radius: 3px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+
+@media print { body { background: white; } .page { box-shadow: none; margin: 0; border-radius: 0; } }
+@media (max-width: 760px) { .body, .letterhead { padding: 20px; } .two-col, .options-grid, .ct-panels { grid-template-columns: 1fr; } .ct-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- LETTERHEAD -->
+  <div class="letterhead">
+    <div class="lh-top">
+      <div class="lh-brand">
+        <div class="lh-logo">S</div>
+        <div>
+          <div class="lh-eyebrow">Serta Simmons Bedding</div>
+          <div class="lh-doctype">Leadership Steering Brief</div>
+        </div>
+      </div>
+      <div class="lh-meta">
+        <div class="lh-steer-id">STEER-0002 · DEM-0061</div>
+        <div class="lh-meta-row">Produced <span>08 May 2026</span></div>
+        <div class="lh-meta-row">Status <span style="color:var(--gold-soft)">Decision Pending</span></div>
+      </div>
+    </div>
+    <div class="lh-title">
+      <h1>OHM to Oracle OMS Migration</h1>
+      <div class="lh-subtitle">Platform EOL mandate — leadership decision required before pipeline entry</div>
+    </div>
+    <div class="lh-rule"></div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="sb"><div class="sb-label">Escalation reason</div><div class="sb-value">Platform EOL mandate · High complexity</div></div>
+    <div class="sb"><div class="sb-label">Demand type</div><div class="sb-value"><code>vendor-change</code><br><strong>[Modernization]</strong></div></div>
+    <div class="sb"><div class="sb-label">Composite</div><div class="sb-value">Band A · Score 4.10</div></div>
+    <div class="sb"><div class="sb-label">Preliminary IT cost</div><div class="sb-value">$320K–$520K (base $420K)</div></div>
+    <div class="sb"><div class="sb-label">Estimated go-live</div><div class="sb-value">Q4 2026 (base) · Q1 2027 (conservative)</div></div>
+    <div class="sb"><div class="sb-label">Decision status</div><div class="sb-value sb-pending">Awaiting leadership decision</div></div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- ASK -->
+    <div class="ask-block">
+      <div class="ask-eyebrow">The ask</div>
+      <div class="ask-text">Leadership is asked to <strong>approve OHM to Oracle OMS Migration (INIT-0061)</strong> entering the architecture pipeline. SSB's Order Management Hub reaches end of vendor support in Q4 2026 — a fixed external deadline with no extension available. Approval is needed now so Phase 1 can start June 2026 and deliver before the EOL date.</div>
+      <div class="ask-deadline">⏱ Decision needed by 22 May 2026 — Phase 1 start: June 2026</div>
+    </div>
+
+    <!-- WHY + SUMMARY -->
+    <div class="section-label">Why leadership must decide</div>
+    <div class="two-col">
+      <div class="why-block">
+        <div class="why-item"><span class="why-dot"></span><span><strong>Fixed EOL deadline.</strong> Q4 2026 is non-negotiable. The vendor has formally confirmed EOL with no support extension. Deferral is a decision to operate out of compliance.</span></div>
+        <div class="why-item"><span class="why-dot"></span><span><strong>PCI-DSS and SOX compliance risk.</strong> Payment and financial reporting data flows through OHM. An unsupported platform after EOL creates audit exposure with no remediation path.</span></div>
+        <div class="why-item"><span class="why-dot"></span><span><strong>CapEx investment required.</strong> $420K base delivery cost. CapEx approval is a gate before Phase 1 can start. Oracle OMS enterprise licence already in place — no new vendor contract.</span></div>
+        <div class="why-item"><span class="why-dot"></span><span><strong>Four source systems, cross-team dependency.</strong> OHM, MuleSoft, Shopify, and BI/Reporting are all in scope. Supply Chain IT, Integration IT, eCommerce IT, and Data Analytics must all contribute. Capacity must be pre-allocated now.</span></div>
+      </div>
+      <div class="demand-summary">
+        <p>SSB's legacy Order Management Hub (OHM) processes approximately 4,200 orders per day across DTC (Shopify), B2B (Shopify Companies), and wholesale (EDI) channels. The platform vendor has confirmed end-of-life in Q4 2026 — after that date, no security patches, no support, and no compliance updates will be provided.</p>
+        <p>This initiative migrates order management to Oracle Order Management Suite. Oracle OMS is already operating under SSB's enterprise licence at two peer divisions. Post-migration, SSB will have a supported, PCI-DSS compliant platform with configurable routing rules, a documented REST API, and a unified order data model across all channels.</p>
+        <p>There is no deferral option that avoids the compliance risk. Remaining on OHM past EOL means operating an unpatched, unsupported system processing every SSB order — with PCI-DSS audit exposure and no vendor escalation path.</p>
+      </div>
+    </div>
+
+    <!-- SCORECARD -->
+    <div class="section-label">Scoring summary</div>
+    <div class="scorecard">
+      <div class="sc-row hdr">
+        <div class="sc-cell">Dimension</div>
+        <div class="sc-cell">Score</div>
+        <div class="sc-cell">Band</div>
+        <div class="sc-cell">One-line rationale</div>
+      </div>
+      <div class="sc-row">
+        <div class="sc-cell">Return on investment</div>
+        <div class="sc-cell"><span class="sc-score">4/5</span></div>
+        <div class="sc-cell"><span class="sc-band band-a">A</span></div>
+        <div class="sc-cell sc-rationale">Cost of inaction ($240K+/yr) exceeds migration cost ($420K base). Payback 20 months. EOL mandate floor applied.</div>
+      </div>
+      <div class="sc-row">
+        <div class="sc-cell">Strategic alignment</div>
+        <div class="sc-cell"><span class="sc-score">4/5</span></div>
+        <div class="sc-cell"><span class="sc-band band-a">A</span></div>
+        <div class="sc-cell sc-rationale">Platform modernisation OKR-2026-07. On-roadmap. Oracle OMS is the approved OMS standard — peer divisions live. P02 and P03 compliant.</div>
+      </div>
+      <div class="sc-row">
+        <div class="sc-cell">Delivery risk</div>
+        <div class="sc-cell"><span class="sc-score">3/5</span></div>
+        <div class="sc-cell"><span class="sc-band band-b">B</span></div>
+        <div class="sc-cell sc-rationale">Moderate. Data migration complexity and MuleSoft scope uncertainty offset by proven technology at peer divisions.</div>
+      </div>
+      <div class="sc-row">
+        <div class="sc-cell">Dependency impact</div>
+        <div class="sc-cell"><span class="sc-score">3/5</span></div>
+        <div class="sc-cell"><span class="sc-band band-b">B</span></div>
+        <div class="sc-cell sc-rationale">4 source systems. 11 MuleSoft flows. 3 Shopify webhooks. 6 BI feeds. Cross-team coordination across 4 IT domains.</div>
+      </div>
+      <div class="sc-row composite">
+        <div class="sc-cell"><strong>Composite</strong></div>
+        <div class="sc-cell"><span class="sc-score">4.10</span></div>
+        <div class="sc-cell"><span class="sc-band band-a">A</span></div>
+        <div class="sc-cell sc-rationale">Band A. Strong ROI and strategic alignment; execution risk moderate and manageable given Oracle OMS peer-division precedent.</div>
+      </div>
+    </div>
+    <div class="score-note">EOL mandate applied: migration is mandatory regardless of composite score. Score reflects cost-of-inaction analysis anchored to SN actuals SN-0197 and SN-0183.</div>
+
+    <!-- PORTFOLIO -->
+    <div class="section-label">Portfolio context</div>
+    <div style="margin-bottom:20px">
+      <div class="portfolio-item"><span class="pi-icon">📍</span><span><strong>On-roadmap:</strong> Platform modernisation initiative (OKR-2026-07). Oracle OMS is the approved SSB OMS standard — two peer divisions already live on the enterprise licence.</span></div>
+      <div class="portfolio-item"><span class="pi-icon">🔗</span><span><strong>MuleSoft dependency:</strong> Integration IT team capacity is shared. Active MuleSoft initiatives must be reviewed for sequencing conflict during Phase 1 and Phase 2.</span></div>
+      <div class="portfolio-item"><span class="pi-icon">🏁</span><span><strong>High-value flag:</strong> Band A — added to demand planning register for immediate leadership visibility and Phase 1 capacity pre-allocation.</span></div>
+      <div class="portfolio-item"><span class="pi-icon">⚡</span><span><strong>No competing OMS initiatives:</strong> No active demands or initiatives targeting OHM replacement. This is the only path to EOL compliance before the deadline.</span></div>
+    </div>
+
+    <!-- COST & TIMELINE -->
+    <div class="section-label">Preliminary cost &amp; timeline</div>
+    <div class="ct-box">
+      <div class="ct-hdr">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="ct-title">Cost &amp; Timeline Estimate</span>
+          <span class="ct-badge ct-actuals">Anchored to SN-0197, SN-0183</span>
+        </div>
+        <span class="ct-badge ct-conf-med">Confidence: Medium</span>
+      </div>
+      <div class="ct-panels">
+        <div class="ct-panel">
+          <div class="ct-panel-label">💰 Cost estimate</div>
+          <table class="ct-table">
+            <thead><tr><th>Scenario</th><th>IT Delivery</th><th>3yr TCO</th><th>Payback</th></tr></thead>
+            <tbody>
+              <tr><td><span class="sc-lbl">Conservative</span></td><td><span class="mono">$520K</span></td><td><span class="mono">$780K</span></td><td><span class="payback">24 mo</span></td></tr>
+              <tr class="base"><td><span class="sc-lbl base">Base</span></td><td><span class="mono base">$420K</span></td><td><span class="mono base">$680K</span></td><td><span class="payback base">20 mo</span></td></tr>
+              <tr><td><span class="sc-lbl">Optimistic</span></td><td><span class="mono">$320K</span></td><td><span class="mono">$590K</span></td><td><span class="payback">18 mo</span></td></tr>
+            </tbody>
+          </table>
+          <div class="ct-basis"><strong>Basis:</strong> SN-0197 (OMS migration, 24 wks, $390K actual), SN-0183 (integration rework, 18 wks, $180K actual). Oracle OMS licence incremental cost only — enterprise agreement in place.</div>
+        </div>
+        <div class="ct-panel">
+          <div class="ct-panel-label">📅 Timeline estimate</div>
+          <table class="ct-table">
+            <thead><tr><th>Scenario</th><th>Start</th><th>Go-live</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td><span class="sc-lbl">Conservative</span></td><td>Jun 2026</td><td>Q1 2027</td><td>32 wks</td></tr>
+              <tr class="base"><td><span class="sc-lbl base">Base</span></td><td>Jun 2026</td><td>Q4 2026</td><td>28 wks</td></tr>
+              <tr><td><span class="sc-lbl">Optimistic</span></td><td>Jun 2026</td><td>Q3 2026</td><td>22 wks</td></tr>
+            </tbody>
+          </table>
+          <div class="phase-bar">
+            <div class="ph ph-e">Elab 4w</div>
+            <div class="ph ph-d">Design 6w</div>
+            <div class="ph ph-b">Build &amp; Test 16w</div>
+            <div class="ph ph-p">Deploy 4w</div>
+            <div class="ph ph-h">HC 4w</div>
+          </div>
+          <div class="ct-caveat"><strong>Key constraint:</strong> Q4 2026 EOL is a fixed hard deadline. Conservative scenario (Q1 2027) lands marginally after EOL — parallel running approach means Oracle OMS is validated before OHM is switched off.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="section-label">Options for leadership</div>
+    <div class="options-grid">
+      <div class="opt-card opt-approve">
+        <div class="opt-hdr"><span class="opt-num">1</span>Approve</div>
+        <div class="opt-body">
+          <div class="opt-desc">OHM to Oracle OMS Migration enters the architecture pipeline. Phase 1 starts June 2026. CapEx budget ($420K base) approved.</div>
+          <div class="opt-impl"><span class="opt-impl-label">Implication</span>SSB migrates to a supported, PCI-DSS compliant platform before EOL. Compliance risk eliminated. Oracle OMS capabilities unblock future integration roadmap items.</div>
+        </div>
+      </div>
+      <div class="opt-card opt-defer">
+        <div class="opt-hdr"><span class="opt-num">2</span>Defer</div>
+        <div class="opt-body">
+          <div class="opt-desc">Delay approval to September 2026 planning cycle. Request MuleSoft integration inventory completed first as a pre-gate condition.</div>
+          <div class="opt-impl"><span class="opt-impl-label">Implication</span>Phase 1 cannot start until October 2026 at earliest. Q4 2026 EOL deadline is missed. SSB operates on unsupported OHM with PCI-DSS and SOX exposure through at least Q2 2027.</div>
+        </div>
+      </div>
+      <div class="opt-card opt-decline">
+        <div class="opt-hdr"><span class="opt-num">3</span>Decline</div>
+        <div class="opt-body">
+          <div class="opt-desc">Do not proceed. Explore vendor support extension or alternative OMS procurement.</div>
+          <div class="opt-impl"><span class="opt-impl-label">Implication</span>Vendor has confirmed no extension is available. An alternative OMS vendor RFP requires 18+ months — well past the EOL date. SSB continues on OHM with escalating compliance and security risk indefinitely.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECOMMENDATION -->
+    <div class="rec-bar">
+      <span class="rec-tag">Agent recommendation</span>
+      <div class="rec-divider"></div>
+      <div class="rec-text">Approve. This is a mandatory migration with a fixed, immovable deadline. Deferral accepts PCI-DSS compliance risk and eliminates vendor support on the platform processing every SSB order. Oracle OMS is the lowest-risk path: enterprise licence in place, proven at peer divisions, no new vendor procurement required.</div>
+    </div>
+
+    <!-- DECISION RECORD -->
+    <div class="section-label">Decision record</div>
+    <div class="decision-boxes">
+      <div class="dec-box"><div class="dec-box-label">Decision</div><div class="dec-box-hint">Approve · Defer · Decline</div></div>
+      <div class="dec-box"><div class="dec-box-label">Decided by</div><div class="dec-box-hint">Name / title</div></div>
+      <div class="dec-box"><div class="dec-box-label">Date</div><div class="dec-box-hint">__ / __ / 2026</div></div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="brief-footer">
+    <div>Benefit owner: <strong>VP Supply Chain Operations</strong> &nbsp;·&nbsp; Produced by: <strong>di.steering-brief-generator</strong></div>
+    <div class="footer-right">
+      <span>STEER-0002 · DEM-0061 · DMND0003611</span>
+      <span class="conf-tag">Confidential</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

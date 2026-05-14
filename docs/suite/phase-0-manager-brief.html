@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phase 0 — Manager Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#193054;--sky:#6AB9E6;--gold:#FFD302;
+  --green:#059669;--amber:#D97706;
+  --text:#1A2333;--muted:#64748B;--border:#E2E8F0;--bg:#F4F6FA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:28px 16px;font-size:14px}
+.page{max-width:860px;margin:0 auto}
+.hdr{background:var(--navy);color:white;border-radius:12px;padding:28px 32px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.hdr h1{font-size:24px;font-weight:700}
+.hdr p{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+.hdr-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,.85)}
+.pill.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.card{background:white;border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.stat-num{font-size:30px;font-weight:700;color:var(--navy);line-height:1}
+.stat-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.fix-icon{font-size:20px;margin-bottom:8px;display:block}
+.fix-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.fix-body{font-size:12px;color:var(--muted);line-height:1.5}
+.pipe-stage{border-radius:8px;padding:10px 8px;text-align:center;color:white}
+.pipe-steps{font-size:9px;font-weight:700;letter-spacing:.5px;opacity:.7;text-transform:uppercase;margin-bottom:3px}
+.pipe-name{font-size:12px;font-weight:700}
+.pipe-sub{font-size:10px;opacity:.8;margin-top:2px;line-height:1.3}
+.timing{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.timing strong{color:var(--text)}
+.art-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.art-row:last-child{border-bottom:none}
+.art-badge{font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--sky);min-width:76px;flex-shrink:0}
+.art-name{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.art-desc{font-size:11px;color:var(--muted);flex:2}
+.art-link{font-size:11px;font-weight:700;color:var(--navy);text-decoration:none;padding:4px 10px;background:var(--gold);border-radius:5px;flex-shrink:0;white-space:nowrap}
+.art-link:hover{background:var(--navy);color:var(--gold)}
+.cond-block{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.cond-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.cond-trigger{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.cond-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.cond-desc{font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:6px}
+a.cond-link{font-size:11px;font-weight:700;color:var(--navy);text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:1px}
+.demo-step{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--bg);margin-bottom:6px;text-decoration:none;color:inherit}
+.demo-step:last-child{margin-bottom:0}
+.demo-step:hover{background:#E2E8F0}
+.demo-num{width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.demo-title{font-size:13px;font-weight:700;color:var(--navy)}
+.demo-hint{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.demo-arrow{font-size:13px;color:var(--muted);align-self:center;margin-left:auto}
+.chip{border-radius:8px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.chip.green{background:#ECFDF5;border:1px solid #6EE7B7}
+.chip.amber{background:#FFFBEB;border:1px solid #FCD34D}
+.chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.chip-dot.green{background:var(--green)}
+.chip-dot.amber{background:var(--amber)}
+.chip-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.chip-label.green{color:var(--green)}
+.chip-label.amber{color:var(--amber)}
+.chip-body{font-size:12px;line-height:1.5;color:var(--text)}
+@media(max-width:700px){.g3,.g4,.g2{grid-template-columns:1fr}.art-desc{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hdr">
+  <div>
+    <h1>Phase 0 — Demand Intake</h1>
+    <p>SSB Architecture Agent Suite · Manager Brief</p>
+  </div>
+  <div class="hdr-pills">
+    <span class="pill gold">Spec-complete</span>
+    <span class="pill">120/120 tests ✓</span>
+    <span class="pill">11 live examples</span>
+  </div>
+</div>
+
+<div class="g3">
+  <div class="card">
+    <span class="fix-icon">📊</span>
+    <div class="fix-title">Consistent triage</div>
+    <div class="fix-body">Same 6 criteria on every demand. No more "depends who reviews it."</div>
+  </div>
+  <div class="card">
+    <span class="fix-icon">⚡</span>
+    <div class="fix-title">Faster cycle time</div>
+    <div class="fix-body">5 days to gate pass. Small fixes skip to delivery in 4 weeks.</div>
+  </div>
+  <div class="card">
+    <span class="fix-icon">🔍</span>
+    <div class="fix-title">Visible reasoning</div>
+    <div class="fix-body">Every score, gap, and team impact documented. Full audit trail.</div>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="chip green">
+    <div class="chip-dot green"></div>
+    <div><div class="chip-label green">Ready now</div>
+    <div class="chip-body">9 agents specified · 23-point gate · 11 example artifacts. Pilot on real demands once Python runtime (T42, ~2–3 wks) is built.</div></div>
+  </div>
+  <div class="chip amber">
+    <div class="chip-dot amber"></div>
+    <div><div class="chip-label amber">Still needed</div>
+    <div class="chip-body">OKR register + roadmap from SSB stakeholders. Python runtime to drive pipeline from ServiceNow webhooks.</div></div>
+  </div>
+</div>
+
+<div class="g2" style="margin-top:10px">
+  <div class="card">
+    <div class="eyebrow">By the numbers</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div class="stat-num">9</div><div class="stat-label">Agents</div></div>
+      <div><div class="stat-num">23</div><div class="stat-label">Gate checks</div></div>
+      <div><div class="stat-num">11</div><div class="stat-label">Artifacts out</div></div>
+      <div><div class="stat-num">5d</div><div class="stat-label">SLA wall-clock</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Pipeline</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+      <div class="pipe-stage" style="background:var(--sky)">
+        <div class="pipe-steps">Steps 1–5</div>
+        <div class="pipe-name">Receive &amp; qualify</div>
+        <div class="pipe-sub">QQ to submitter</div>
+      </div>
+      <div class="pipe-stage" style="background:var(--navy)">
+        <div class="pipe-steps">Steps 6–10</div>
+        <div class="pipe-name">Score &amp; classify</div>
+        <div class="pipe-sub">5 agents parallel</div>
+      </div>
+      <div class="pipe-stage" style="background:var(--green)">
+        <div class="pipe-steps">Steps 11–15</div>
+        <div class="pipe-name">Gate &amp; dispatch</div>
+        <div class="pipe-sub">23 checks → INIT</div>
+      </div>
+    </div>
+    <div class="timing">
+      <span>⚡ <strong>~10 min</strong> agents</span>
+      <span>⏳ <strong>≤72 hrs</strong> submitter wait</span>
+      <span>👤 <strong>~2 hrs</strong> human review</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:10px;margin-bottom:10px">
+  <div class="eyebrow">8 mandatory outputs — every run</div>
+  <div class="art-row">
+    <div class="art-badge">PHSR · HTML</div>
+    <div class="art-name">Executive report</div>
+    <div class="art-desc">IT leadership — full scoring, gate, timeline, comms log</div>
+    <a href="../examples/phase-0-b2b-portal/phase-0-executive-report.html" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">DSC · HTML</div>
+    <div class="art-name">Demand summary card</div>
+    <div class="art-desc">Benefit owner — plain language, no scoring mechanics</div>
+    <a href="../examples/phase-0-b2b-portal/DSC-0074-demand-summary-card.html" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">DA · YAML</div>
+    <div class="art-name">Demand assessment</div>
+    <div class="art-desc">Machine-readable scores, routing, conditions, SLA</div>
+    <a href="../examples/phase-0-b2b-portal/DA-0074-demand-assessment.yaml" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">SCORING · MD</div>
+    <div class="art-name">Scoring sub-agent outputs</div>
+    <div class="art-desc">Full reasoning from all 5 agents — auditable</div>
+    <a href="../examples/phase-0-b2b-portal/scoring-sub-agent-outputs.md" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">GATE · MD</div>
+    <div class="art-name">Gate 0→1 result</div>
+    <div class="art-desc">23-check pass/fail — all passed first attempt</div>
+    <a href="../examples/phase-0-b2b-portal/gate-0-1-result-and-notifications.md" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">COMMS · MD</div>
+    <div class="art-name">Communications log</div>
+    <div class="art-desc">All 8 messages, full text, named recipients</div>
+    <a href="../examples/phase-0-b2b-portal/phase-0-communications.md" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">DEM · YAML</div>
+    <div class="art-name">Demand record</div>
+    <div class="art-desc">Raw intake — source of truth for what was submitted</div>
+    <a href="../examples/phase-0-b2b-portal/DEM-0074-demand-record.yaml" class="art-link">Open ↗</a>
+  </div>
+  <div class="art-row">
+    <div class="art-badge">DTR · YAML</div>
+    <div class="art-name">Demand track record</div>
+    <div class="art-desc">Append-only audit trail — every event timestamped</div>
+    <a href="../examples/phase-0-b2b-portal/DTR-0074-track-record.yaml" class="art-link">Open ↗</a>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="eyebrow">3 conditional outputs</div>
+    <div class="cond-block">
+      <div class="cond-trigger">vendor evaluation needed</div>
+      <div class="cond-title">VBP · Vendor Briefing Pack</div>
+      <div class="cond-desc">Sourcing/Legal/Security tasked at Phase 0 — not Phase 2</div>
+      <a href="../examples/phase-0-conditional-artifacts/VBP-0091-analytics-platform.yaml" class="cond-link">Open ↗</a>
+    </div>
+    <div class="cond-block">
+      <div class="cond-trigger">c-suite decision needed</div>
+      <div class="cond-title">STEER · Steering Brief</div>
+      <div class="cond-desc">Cross-VP decisions — options presented, not guessed</div>
+      <a href="../examples/phase-0-conditional-artifacts/STEER-0103-oms-consolidation.html" class="cond-link">Open ↗</a>
+    </div>
+    <div class="cond-block">
+      <div class="cond-trigger">≤160 hrs capex fix</div>
+      <div class="cond-title">ENH · Enhancement Brief</div>
+      <div class="cond-desc">Skips Phase 1–4 — straight to delivery, 4 wks not 16+</div>
+      <a href="../examples/phase-0-conditional-artifacts/ENH-0117-delivery-preference-field.html" class="cond-link">Open ↗</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">10-min demo flow</div>
+    <a href="../examples/phase-0-b2b-portal/phase-0-executive-report.html" class="demo-step">
+      <div class="demo-num">1</div>
+      <div>
+        <div class="demo-title">Executive report</div>
+        <div class="demo-hint">4 min · scoring, timeline icons, comms links, artifact register</div>
+      </div>
+      <div class="demo-arrow">↗</div>
+    </a>
+    <a href="../examples/phase-0-b2b-portal/DSC-0074-demand-summary-card.html" class="demo-step">
+      <div class="demo-num">2</div>
+      <div>
+        <div class="demo-title">Demand summary card</div>
+        <div class="demo-hint">2 min · what the submitter sees — no jargon</div>
+      </div>
+      <div class="demo-arrow">↗</div>
+    </a>
+    <a href="../examples/phase-0-conditional-artifacts/STEER-0103-oms-consolidation.html" class="demo-step">
+      <div class="demo-num">3</div>
+      <div>
+        <div class="demo-title">Steering brief</div>
+        <div class="demo-hint">2 min · how ambiguous demands escalate with options</div>
+      </div>
+      <div class="demo-arrow">↗</div>
+    </a>
+    <a href="../../tests/suite/dashboard.html" class="demo-step">
+      <div class="demo-num">4</div>
+      <div>
+        <div class="demo-title">Test dashboard</div>
+        <div class="demo-hint">2 min · 120/120 passing — verified, not a sketch</div>
+      </div>
+      <div class="demo-arrow">↗</div>
+    </a>
+  </div>
+</div>
+
+<div style="margin-top:12px;font-size:11px;color:var(--muted);text-align:center">
+  SSB Architecture Agent Suite · Phase 0 · v2.0.39 · 11 May 2026
+</div>
+
+</div>
+</body>
+</html>

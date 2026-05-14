@@ -1,0 +1,102 @@
+---
+id: DEM-0076
+type: demand-record
+model_version: "2.2.0"
+status: assessed
+fiscal_year: 2026
+
+# ── SUBMISSION ────────────────────────────────────────────────────────────
+
+submission:
+  submitted_by: "Jordan Blake, Security IT Lead"
+  submitted_at: "2026-07-29T09:14:00Z"
+  source_type: risk-alert
+  promoted_from_idea: "IDEA-0091"
+  promoted_by: "Jordan Blake"
+  promoted_at: "2026-08-04T11:00:00Z"
+
+# ── DEMAND BASICS ─────────────────────────────────────────────────────────
+
+title: "NIST CSF Discovery & Implementation"
+investment_category: compliance_regulatory
+investment_type: mixed
+
+business_problem: >
+  SSB's Q2 2025 internal audit identified a gap in our cybersecurity controls
+  against the NIST Cybersecurity Framework v2.0 (Finding IA-2025-009). The Detect
+  function is rated "partial" — our mean time to detect security incidents is 47hrs
+  against an industry benchmark of <12hrs. A December 2025 board cyber report made
+  closure of this gap a Q4 2026 action item. Without implementing NIST CSF controls,
+  SSB remains exposed on the east-west traffic gaps identified in pen-test PT-2025-014.
+
+desired_outcome: >
+  NIST CSF v2.0 Detect function at "target" maturity state by December 1, 2026.
+  Measurable: MTTD reduced from 47hrs to <12hrs. Audit finding IA-2025-009 closed.
+  Pen-test finding PT-2025-014 remediated.
+
+affected_systems:
+  - "Active Directory"
+  - "Microsoft Sentinel"
+  - "ServiceNow"
+  - "MuleSoft"
+
+brownfield_greenfield: brownfield
+
+# ── REGULATORY ────────────────────────────────────────────────────────────
+
+regulatory_flag: true
+regulatory_verification:
+  obligation_cited: >
+    NIST CSF v2.0 — Internal Audit Finding IA-2025-009 (Q2 2025: Detect function
+    rated partial) + Board Cyber Report Dec 2025 action item (achieve Detect
+    function target state by Q4 2026 board review)
+  business_owner: "Sarah Chen, Chief Risk Officer"
+  deadline: "2026-12-01"
+  verification_status: verified
+
+# ── EXPECTED BENEFIT ──────────────────────────────────────────────────────
+
+expected_benefit:
+  type: risk-reduction
+  description: >
+    Closes IA-2025-009. Remediates PT-2025-014. Reduces MTTD from 47hrs to <12hrs.
+  magnitude_usd:
+    low: 200000
+    base: 540000
+    high: 1320000
+  confidence: estimated
+  benefit_basis: >
+    Conservative: avoided regulatory/audit cost. Base: avoided cost + cyber insurance
+    reduction + reduced incident handling. Optimistic: full avoided-breach scenario.
+  benefit_owner: "Sarah Chen, Chief Risk Officer"
+  benefit_owner_confirmed: true
+
+# ── URGENCY ──────────────────────────────────────────────────────────────
+
+urgency_claimed: high
+urgency_validated: high
+urgency_driver: >
+  Hard external deadline — Q4 2026 board review. Internal Audit Finding IA-2025-009
+  is an open finding that escalates in severity if unresolved before Q4 board cycle.
+
+# ── QUALIFICATION ─────────────────────────────────────────────────────────
+
+qualification:
+  responses_received_at: "2026-08-06T15:40:00Z"
+  most_likely_failure_mode: >
+    Active Directory GPO rollout causes authentication failures for a subset of users.
+    Mitigated by phased rollout with staging environment and off-hours deployment windows.
+  compliance_drivers:
+    - "NIST CSF v2.0 Detect function gap — IA-2025-009"
+    - "East-west traffic detection gap — PT-2025-014"
+  known_dependencies: []
+  vendor_engagement_required: true
+  vendor_note: "Microsoft (AD/Sentinel) and ServiceNow already under contract; expanded scope only"
+  cost_of_inaction: >
+    Continued lateral movement detection exposure. Increased board scrutiny.
+    Risk of unfavorable external audit finding if gap remains open at Q4 review.
+
+# ── METADATA ─────────────────────────────────────────────────────────────
+
+funding_confirmed: true
+information_completeness: complete

@@ -1,0 +1,1214 @@
+{
+  "generated_at": "2026-05-11T19:46:23.287585Z",
+  "suite_version": "1.0.0",
+  "summary": {
+    "total": 120,
+    "passed": 120,
+    "failed": 0,
+    "warned": 0,
+    "skipped": 0,
+    "pass_rate": 100.0
+  },
+  "results": [
+    {
+      "id": "T1-01",
+      "tier": 1,
+      "category": "Scoring config",
+      "name": "Weights sum to 1.0",
+      "status": "PASS",
+      "detail": "",
+      "expected": "1.0",
+      "found": "1.0"
+    },
+    {
+      "id": "T1-02",
+      "tier": 1,
+      "category": "Scoring config",
+      "name": "All four weight keys present",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "['roi', 'strategic_alignment', 'delivery_risk', 'dependency_impact']"
+    },
+    {
+      "id": "T1-03",
+      "tier": 1,
+      "category": "Scoring config",
+      "name": "Bands A/B/C/D defined",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "['A', 'B', 'C', 'D']"
+    },
+    {
+      "id": "T1-04",
+      "tier": 1,
+      "category": "Scoring config",
+      "name": "enhancement.actuals_unavailable_fallback present",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "['max_hours', 'min_band', 'require_actuals_validation', 'actuals_unavailable_fallback', 'capex_only']"
+    },
+    {
+      "id": "T1-05",
+      "tier": 1,
+      "category": "Scoring config",
+      "name": "seasonal.change_freeze_windows present (\u22652 windows)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "\u22652",
+      "found": "2"
+    },
+    {
+      "id": "T1-06",
+      "tier": 1,
+      "category": "Scoring config",
+      "name": "holiday_peak and q4_close freeze windows defined",
+      "status": "PASS",
+      "detail": "",
+      "expected": "holiday_peak and q4_close",
+      "found": "['holiday_peak', 'q4_close']"
+    },
+    {
+      "id": "T1-10-demand-i",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-intake: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-demand-i",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-intake: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-demand-i",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-intake: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-10-delivery",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "delivery-risk-assessor: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-delivery",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "delivery-risk-assessor: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-delivery",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "delivery-risk-assessor: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-delivery",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "delivery-risk-assessor: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-demand-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-classifier: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-demand-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-classifier: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-demand-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-classifier: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-demand-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "demand-classifier: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-dependen",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "dependency-impact-analyzer: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-dependen",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "dependency-impact-analyzer: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-dependen",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "dependency-impact-analyzer: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-dependen",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "dependency-impact-analyzer: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-effort-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "effort-cost-estimator: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-effort-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "effort-cost-estimator: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-effort-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "effort-cost-estimator: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-effort-c",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "effort-cost-estimator: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-roi-anal",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "roi-analyst: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-roi-anal",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "roi-analyst: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-roi-anal",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "roi-analyst: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-roi-anal",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "roi-analyst: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-steering",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "steering-brief-generator: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-steering",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "steering-brief-generator: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-steering",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "steering-brief-generator: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-steering",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "steering-brief-generator: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-strategi",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "strategic-alignment-scorer: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-strategi",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "strategic-alignment-scorer: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-strategi",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "strategic-alignment-scorer: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-strategi",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "strategic-alignment-scorer: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-10-vendor-e",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "vendor-engagement-coordinator: has MUST NOT section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-11-vendor-e",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "vendor-engagement-coordinator: no stale 'Product Owner' in prose",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-12-vendor-e",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "vendor-engagement-coordinator: no stale 'PO spec'",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-13-vendor-e",
+      "tier": 1,
+      "category": "Phase 0 agents",
+      "name": "vendor-engagement-coordinator: has [NOT DOCUMENTED] gap handling",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-20",
+      "tier": 1,
+      "category": "Gate 0\u21921",
+      "name": "Gate 0\u21921 has exactly 23 checks",
+      "status": "PASS",
+      "detail": "",
+      "expected": "23",
+      "found": "23"
+    },
+    {
+      "id": "T1-21",
+      "tier": 1,
+      "category": "Gate 0\u21921",
+      "name": "Check 23 references impacted teams",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "| 23 | Impacted teams documented and notified | `impacted_teams` block populated in demand assessmen"
+    },
+    {
+      "id": "T1-22",
+      "tier": 1,
+      "category": "Gate 0\u21921",
+      "name": "Gate has retry rules section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-30",
+      "tier": 1,
+      "category": "Demand schema",
+      "name": "expected_benefit block present",
+      "status": "PASS",
+      "detail": "",
+      "expected": "'expected_benefit' present",
+      "found": "present"
+    },
+    {
+      "id": "T1-31",
+      "tier": 1,
+      "category": "Demand schema",
+      "name": "impacted_teams schema present",
+      "status": "PASS",
+      "detail": "",
+      "expected": "'impacted_teams' present",
+      "found": "present"
+    },
+    {
+      "id": "T1-32",
+      "tier": 1,
+      "category": "Demand schema",
+      "name": "brownfield_documentation_debt_hours field",
+      "status": "PASS",
+      "detail": "",
+      "expected": "'brownfield_documentation_debt' present",
+      "found": "present"
+    },
+    {
+      "id": "T1-33",
+      "tier": 1,
+      "category": "Demand schema",
+      "name": "desired_completion_date field",
+      "status": "PASS",
+      "detail": "",
+      "expected": "'desired_completion_date' present",
+      "found": "present"
+    },
+    {
+      "id": "T1-34",
+      "tier": 1,
+      "category": "Demand schema",
+      "name": "value_stream_fit field",
+      "status": "PASS",
+      "detail": "",
+      "expected": "'value_stream_fit' present",
+      "found": "present"
+    },
+    {
+      "id": "T1-40",
+      "tier": 1,
+      "category": "Skills",
+      "name": "demand-router has enhancement-parked variant",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-41",
+      "tier": 1,
+      "category": "Skills",
+      "name": "demand-router has freeze window adjustment",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-42",
+      "tier": 1,
+      "category": "Skills",
+      "name": "demand-scorer has composite formula",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-43",
+      "tier": 1,
+      "category": "Skills",
+      "name": "scoring-config has seasonal block",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-50",
+      "tier": 1,
+      "category": "Abbreviation guide",
+      "name": "\u226522 allowed abbreviations",
+      "status": "PASS",
+      "detail": "",
+      "expected": "\u226522",
+      "found": "23"
+    },
+    {
+      "id": "T1-51",
+      "tier": 1,
+      "category": "Abbreviation guide",
+      "name": "EA Business Requirements Lead in expanded list",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-52",
+      "tier": 1,
+      "category": "Abbreviation guide",
+      "name": "'PO' not in allowed abbreviations (moved to expanded)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "clean"
+    },
+    {
+      "id": "T1-60",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "All 8 example output files present",
+      "status": "PASS",
+      "detail": "",
+      "expected": "all 8",
+      "found": "all present"
+    },
+    {
+      "id": "T1-61-DEM",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DEM-0074-demand-record.yaml parses as valid YAML",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "valid"
+    },
+    {
+      "id": "T1-61-DA-",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DA-0074-demand-assessment.yaml parses as valid YAML",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "valid"
+    },
+    {
+      "id": "T1-61-DTR",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DTR-0074-track-record.yaml parses as valid YAML",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "valid"
+    },
+    {
+      "id": "T1-62a",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DA-0074 has enterprise_initiative_label",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-62b",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DA-0074 has impacted_teams (5)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-62c",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DA-0074 has brownfield_documentation_debt_hours",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-62d",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DA-0074 has value_stream_fit",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-62e",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DA-0074 has vendor_evaluation_context",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-63",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "PHSR has \u22658 Open links",
+      "status": "PASS",
+      "detail": "",
+      "expected": "\u22658",
+      "found": "8"
+    },
+    {
+      "id": "T1-64",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "PHSR legend collapsed (details element)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "collapsed"
+    },
+    {
+      "id": "T1-65",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "PHSR timeline has actor-type icons",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-66",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DSC has document register",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-67",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DSC has \u22656 Open links",
+      "status": "PASS",
+      "detail": "",
+      "expected": "\u22656",
+      "found": "8"
+    },
+    {
+      "id": "T1-68",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "Scoring outputs has effort-cost-estimator section",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "present"
+    },
+    {
+      "id": "T1-69",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "Communications log has 8 MSG sections",
+      "status": "PASS",
+      "detail": "",
+      "expected": "8",
+      "found": "8"
+    },
+    {
+      "id": "T1-70",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "PHSR comms section has Read links (8)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "8",
+      "found": "8"
+    },
+    {
+      "id": "T1-71-pha",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "phase-0-executive-report.html div tags balanced",
+      "status": "PASS",
+      "detail": "",
+      "expected": "0",
+      "found": "+0"
+    },
+    {
+      "id": "T1-71-DSC",
+      "tier": 1,
+      "category": "Example outputs",
+      "name": "DSC-0074-demand-summary-card.html div tags balanced",
+      "status": "PASS",
+      "detail": "",
+      "expected": "0",
+      "found": "+0"
+    },
+    {
+      "id": "T2-01",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=4 strat=4 risk=2 dep=2 \u2192 4.0 Band A",
+      "status": "PASS",
+      "detail": "",
+      "expected": "4.0 Band A",
+      "found": "4.0 Band A"
+    },
+    {
+      "id": "T2-02",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=3 strat=3 risk=3 dep=3 \u2192 3.0 Band B",
+      "status": "PASS",
+      "detail": "",
+      "expected": "3.0 Band B",
+      "found": "3.0 Band B"
+    },
+    {
+      "id": "T2-03",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=2 strat=2 risk=4 dep=4 \u2192 2.0 Band C",
+      "status": "PASS",
+      "detail": "",
+      "expected": "2.0 Band C",
+      "found": "2.0 Band C"
+    },
+    {
+      "id": "T2-04",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=1 strat=1 risk=5 dep=5 \u2192 1.0 Band D",
+      "status": "PASS",
+      "detail": "",
+      "expected": "1.0 Band D",
+      "found": "1.0 Band D"
+    },
+    {
+      "id": "T2-05",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=4 strat=5 risk=1 dep=1 \u2192 4.7 Band A",
+      "status": "PASS",
+      "detail": "",
+      "expected": "4.7 Band A",
+      "found": "4.7 Band A"
+    },
+    {
+      "id": "T2-06",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=1 strat=1 risk=1 dep=1 \u2192 2.4 Band C",
+      "status": "PASS",
+      "detail": "",
+      "expected": "2.4 Band C",
+      "found": "2.4 Band C"
+    },
+    {
+      "id": "T2-07",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=3 strat=4 risk=3 dep=3 \u2192 3.35 Band B",
+      "status": "PASS",
+      "detail": "",
+      "expected": "3.35 Band B",
+      "found": "3.35 Band B"
+    },
+    {
+      "id": "T2-08",
+      "tier": 2,
+      "category": "Scoring formula",
+      "name": "roi=2 strat=3 risk=5 dep=5 \u2192 2.0 Band C",
+      "status": "PASS",
+      "detail": "",
+      "expected": "2.0 Band C",
+      "found": "2.0 Band C"
+    },
+    {
+      "id": "T2-10",
+      "tier": 2,
+      "category": "Band D rejection",
+      "name": "Band D \u2192 reject (score 1.00)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "D",
+      "found": "D"
+    },
+    {
+      "id": "T2-11",
+      "tier": 2,
+      "category": "Band D rejection",
+      "name": "Band D \u2192 reject (score 1.30)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "D",
+      "found": "D"
+    },
+    {
+      "id": "T2-12",
+      "tier": 2,
+      "category": "Band D rejection",
+      "name": "Band D \u2192 reject (score 1.55)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "D",
+      "found": "D"
+    },
+    {
+      "id": "T2-20",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "eligible: hrs=120 capex Band B fund=True bo=True actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "True",
+      "found": "True"
+    },
+    {
+      "id": "T2-21",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=161 capex Band B fund=True bo=True actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-22",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=120 opex Band B fund=True bo=True actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-23",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=120 capex Band D fund=True bo=True actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-24",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=120 capex Band B fund=True bo=True actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-25",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=120 capex Band B fund=False bo=True actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-26",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=120 capex Band B fund=True bo=False actuals=True",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-27",
+      "tier": 2,
+      "category": "Enhancement eligibility",
+      "name": "not eligible: hrs=120 capex Band B fund=True bo=True actuals=False",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "False"
+    },
+    {
+      "id": "T2-30",
+      "tier": 2,
+      "category": "Brownfield documentation debt",
+      "name": "brownfield 1000hrs \u2192 debt 150hrs",
+      "status": "PASS",
+      "detail": "",
+      "expected": "150",
+      "found": "150"
+    },
+    {
+      "id": "T2-31",
+      "tier": 2,
+      "category": "Brownfield documentation debt",
+      "name": "mixed 1000hrs \u2192 debt 80hrs",
+      "status": "PASS",
+      "detail": "",
+      "expected": "80",
+      "found": "80"
+    },
+    {
+      "id": "T2-32",
+      "tier": 2,
+      "category": "Brownfield documentation debt",
+      "name": "greenfield 1000hrs \u2192 debt 0hrs",
+      "status": "PASS",
+      "detail": "",
+      "expected": "0",
+      "found": "0"
+    },
+    {
+      "id": "T2-33",
+      "tier": 2,
+      "category": "Brownfield documentation debt",
+      "name": "unknown 1000hrs \u2192 debt 100hrs",
+      "status": "PASS",
+      "detail": "",
+      "expected": "100",
+      "found": "100"
+    },
+    {
+      "id": "T2-34",
+      "tier": 2,
+      "category": "Brownfield documentation debt",
+      "name": "brownfield 1400hrs \u2192 debt 210hrs",
+      "status": "PASS",
+      "detail": "",
+      "expected": "210",
+      "found": "210"
+    },
+    {
+      "id": "T2-40",
+      "tier": 2,
+      "category": "Value stream fit score adjustments",
+      "name": "base 4.0 + aligned \u2192 4.0",
+      "status": "PASS",
+      "detail": "",
+      "expected": "4.0",
+      "found": "4.0"
+    },
+    {
+      "id": "T2-41",
+      "tier": 2,
+      "category": "Value stream fit score adjustments",
+      "name": "base 4.0 + adjacent \u2192 3.7",
+      "status": "PASS",
+      "detail": "",
+      "expected": "3.7",
+      "found": "3.7"
+    },
+    {
+      "id": "T2-42",
+      "tier": 2,
+      "category": "Value stream fit score adjustments",
+      "name": "base 4.0 + misaligned \u2192 3.5",
+      "status": "PASS",
+      "detail": "",
+      "expected": "3.5",
+      "found": "3.5"
+    },
+    {
+      "id": "T2-43",
+      "tier": 2,
+      "category": "Value stream fit score adjustments",
+      "name": "base 3.0 + adjacent \u2192 2.7",
+      "status": "PASS",
+      "detail": "",
+      "expected": "2.7",
+      "found": "2.7"
+    },
+    {
+      "id": "T2-44",
+      "tier": 2,
+      "category": "Value stream fit score adjustments",
+      "name": "base 3.0 + misaligned \u2192 2.5",
+      "status": "PASS",
+      "detail": "",
+      "expected": "2.5",
+      "found": "2.5"
+    },
+    {
+      "id": "T2-50",
+      "tier": 2,
+      "category": "Confidence calibration caps",
+      "name": "actuals=False okr=True \u2192 confidence cap low",
+      "status": "PASS",
+      "detail": "",
+      "expected": "low",
+      "found": "low"
+    },
+    {
+      "id": "T2-51",
+      "tier": 2,
+      "category": "Confidence calibration caps",
+      "name": "actuals=True okr=False \u2192 confidence cap medium",
+      "status": "PASS",
+      "detail": "",
+      "expected": "medium",
+      "found": "medium"
+    },
+    {
+      "id": "T2-52",
+      "tier": 2,
+      "category": "Confidence calibration caps",
+      "name": "actuals=True okr=True \u2192 confidence cap high",
+      "status": "PASS",
+      "detail": "",
+      "expected": "high",
+      "found": "high"
+    },
+    {
+      "id": "T2-55",
+      "tier": 2,
+      "category": "Confidence calibration caps",
+      "name": "benefit_confidence=unknown \u2192 ROI max score 3",
+      "status": "PASS",
+      "detail": "",
+      "expected": "3",
+      "found": "3"
+    },
+    {
+      "id": "T2-56",
+      "tier": 2,
+      "category": "Confidence calibration caps",
+      "name": "benefit_confidence=stated \u2192 ROI max score 5",
+      "status": "PASS",
+      "detail": "",
+      "expected": "5",
+      "found": "5"
+    },
+    {
+      "id": "T2-57",
+      "tier": 2,
+      "category": "Confidence calibration caps",
+      "name": "benefit_confidence=rough-guess \u2192 ROI max score 5",
+      "status": "PASS",
+      "detail": "",
+      "expected": "5",
+      "found": "5"
+    },
+    {
+      "id": "T2-60",
+      "tier": 2,
+      "category": "Seasonal / calendar logic",
+      "name": "2026-12-01 hard freeze conflict=True (expected: ['holiday_peak', 'q4_close'])",
+      "status": "PASS",
+      "detail": "",
+      "expected": "True",
+      "found": "conflict=True windows=['holiday_peak']"
+    },
+    {
+      "id": "T2-61",
+      "tier": 2,
+      "category": "Seasonal / calendar logic",
+      "name": "2026-11-20 hard freeze conflict=True (expected: ['holiday_peak'])",
+      "status": "PASS",
+      "detail": "",
+      "expected": "True",
+      "found": "conflict=True windows=['holiday_peak']"
+    },
+    {
+      "id": "T2-62",
+      "tier": 2,
+      "category": "Seasonal / calendar logic",
+      "name": "2026-06-01 hard freeze conflict=False (expected: none)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "conflict=False windows=[]"
+    },
+    {
+      "id": "T2-63",
+      "tier": 2,
+      "category": "Seasonal / calendar logic",
+      "name": "2026-08-15 hard freeze conflict=False (expected: none)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "conflict=False windows=[]"
+    },
+    {
+      "id": "T2-64",
+      "tier": 2,
+      "category": "Seasonal / calendar logic",
+      "name": "2027-01-03 hard freeze conflict=True (expected: ['holiday_peak', 'q4_close'])",
+      "status": "PASS",
+      "detail": "",
+      "expected": "True",
+      "found": "conflict=True windows=['holiday_peak', 'q4_close']"
+    },
+    {
+      "id": "T2-65",
+      "tier": 2,
+      "category": "Seasonal / calendar logic",
+      "name": "2027-01-11 hard freeze conflict=False (expected: none)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "False",
+      "found": "conflict=False windows=[]"
+    },
+    {
+      "id": "T2-70",
+      "tier": 2,
+      "category": "Scoring config integrity",
+      "name": "Band thresholds ordered A > B > C \u2265 D",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "{'A': 4.0, 'B': 3.0, 'C': 2.0, 'D': 0.0}"
+    },
+    {
+      "id": "T2-71",
+      "tier": 2,
+      "category": "Scoring config integrity",
+      "name": "Enhancement max_hours is 160",
+      "status": "PASS",
+      "detail": "",
+      "expected": "160",
+      "found": "160"
+    },
+    {
+      "id": "T2-72",
+      "tier": 2,
+      "category": "Scoring config integrity",
+      "name": "actuals_unavailable_fallback is 'conditional' (graceful mode)",
+      "status": "PASS",
+      "detail": "",
+      "expected": "conditional",
+      "found": "conditional"
+    },
+    {
+      "id": "T2-73",
+      "tier": 2,
+      "category": "Scoring config integrity",
+      "name": "No dimension weight is zero",
+      "status": "PASS",
+      "detail": "",
+      "expected": "",
+      "found": "{}"
+    }
+  ]
+}

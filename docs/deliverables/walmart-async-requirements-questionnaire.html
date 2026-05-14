@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Async Requirements Questionnaire — Walmart In-Cart Scheduling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #193054; --navy-light: #1e3a66; --navy-dark: #0f1f3a;
+  --sky: #6AB9E6; --gold: #FFD302; --gold-soft: #ffe066;
+  --bg: #FAFBFD; --card: #FFFFFF;
+  --text: #1A2333; --muted: #64748B; --border: #E2E8F0;
+  --green: #059669; --green-bg: #ECFDF5; --green-border: #6EE7B7;
+  --amber: #D97706; --amber-bg: #FFFBEB; --amber-border: #FCD34D;
+  --red: #DC2626; --red-bg: #FEF2F2; --red-border: #FCA5A5;
+  --blue-bg: #EFF6FF; --blue-border: #93C5FD;
+  --font-h: 'DM Serif Display', Georgia, serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
+  --radius: 10px;
+}
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-b); color: var(--text); background: var(--bg); line-height: 1.6; }
+
+/* ── HEADER ── */
+.header { background: var(--navy); padding: 0; overflow: hidden; }
+.header-inner { max-width: 900px; margin: 0 auto; padding: 32px 40px 0; }
+.header-eyebrow { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; }
+.header h1 { font-family: var(--font-h); font-size: 32px; font-weight: 400; color: white; line-height: 1.1; max-width: 560px; }
+.header-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 8px; }
+.header-meta { display: flex; gap: 32px; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+.header-meta-item span { display: block; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.45); }
+.header-meta-item strong { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); }
+.header-strip { height: 4px; background: linear-gradient(90deg, var(--gold), var(--sky)); margin-top: 24px; }
+
+/* ── HOW TO RESPOND BANNER ── */
+.how-banner { background: var(--blue-bg); border-bottom: 1px solid var(--blue-border); }
+.how-banner-inner { max-width: 900px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.how-banner p { font-size: 13px; color: #1e3a5f; }
+.how-banner strong { font-weight: 600; }
+.sla-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--navy); color: var(--gold); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+
+/* ── MAIN ── */
+.main { max-width: 900px; margin: 0 auto; padding: 32px 40px 60px; }
+
+/* ── SECTION HEADERS ── */
+.section-header { display: flex; align-items: baseline; gap: 12px; margin: 36px 0 16px; }
+.section-header h2 { font-family: var(--font-h); font-size: 21px; font-weight: 400; color: var(--navy); }
+.section-tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 3px 8px; border-radius: 4px; background: #F1F5F9; }
+.section-divider { height: 2px; background: linear-gradient(90deg, var(--sky), transparent); margin-bottom: 20px; }
+
+/* ── CONTEXT BOX ── */
+.context-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 28px; }
+.context-box h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+.context-box p { font-size: 13.5px; line-height: 1.65; color: var(--text); }
+.context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.context-cell { font-size: 12px; }
+.context-cell .label { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-size: 10px; }
+.context-cell .value { color: var(--text); margin-top: 2px; font-size: 13px; }
+
+/* ── REQUIREMENT CARD ── */
+.req-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.req-card-header { padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); }
+.req-id { font-family: monospace; font-size: 10px; font-weight: 700; color: var(--muted); background: #F1F5F9; padding: 2px 7px; border-radius: 4px; white-space: nowrap; margin-top: 2px; }
+.req-text { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.5; flex: 1; }
+.req-source { font-size: 10px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+.source-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); display: inline-block; }
+.req-body { padding: 14px 18px; }
+.req-body p { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+
+/* ── REACTION BUTTONS ── */
+.reaction-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.react-btn { border: 1.5px solid; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; background: white; display: flex; align-items: center; gap: 5px; }
+.react-btn:hover { opacity: 0.8; }
+.react-btn.confirm  { border-color: var(--green-border); color: var(--green); }
+.react-btn.confirm.active  { background: var(--green-bg); border-color: var(--green); }
+.react-btn.reject   { border-color: var(--red-border); color: var(--red); }
+.react-btn.reject.active   { background: var(--red-bg); border-color: var(--red); }
+.react-btn.modify   { border-color: var(--amber-border); color: var(--amber); }
+.react-btn.modify.active   { background: var(--amber-bg); border-color: var(--amber); }
+.react-btn.discuss  { border-color: #93C5FD; color: #1D4ED8; }
+.react-btn.discuss.active  { background: var(--blue-bg); border-color: #93C5FD; }
+
+/* ── MODIFICATION AREA ── */
+.modify-area { margin-top: 12px; display: none; }
+.modify-area.open { display: block; }
+.modify-area label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; display: block; margin-bottom: 6px; }
+.modify-area textarea { width: 100%; border: 1.5px solid var(--amber-border); border-radius: 6px; padding: 10px 12px; font-family: var(--font-b); font-size: 13px; color: var(--text); resize: vertical; min-height: 72px; background: var(--amber-bg); outline: none; line-height: 1.5; }
+.modify-area textarea:focus { border-color: var(--amber); }
+
+/* ── PRIORITY SELECTOR ── */
+.priority-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.priority-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+.priority-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.priority-pill { border: 1.5px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 600; cursor: pointer; color: var(--muted); background: white; transition: all 0.15s; }
+.priority-pill:hover { border-color: var(--navy); color: var(--navy); }
+.priority-pill.must   { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+.priority-pill.should { background: #EEF2FF; color: #3730A3; border-color: #818CF8; }
+.priority-pill.could  { background: #F0FDF4; color: #166534; border-color: #86EFAC; }
+.priority-pill.wont   { background: #F9FAFB; color: #6B7280; border-color: #D1D5DB; }
+
+/* ── NFR TABLE ── */
+.nfr-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.nfr-header { padding: 12px 18px; background: #F8FAFC; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.nfr-title { font-size: 12px; font-weight: 600; color: var(--navy); }
+.nfr-body { padding: 14px 18px; }
+.nfr-row { display: grid; grid-template-columns: 1fr 120px 120px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.nfr-row:last-child { border-bottom: none; }
+.nfr-row-header { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding-bottom: 6px; }
+.nfr-desc { color: var(--text); }
+.nfr-proposed { font-family: monospace; font-size: 12px; color: #1D4ED8; background: var(--blue-bg); padding: 3px 8px; border-radius: 4px; text-align: center; }
+.nfr-input { border: 1.5px solid var(--border); border-radius: 6px; padding: 5px 8px; font-family: var(--font-b); font-size: 12px; width: 100%; text-align: center; color: var(--text); outline: none; }
+.nfr-input:focus { border-color: var(--sky); }
+
+/* ── OPEN QUESTIONS ── */
+.question-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; padding: 16px 18px; }
+.q-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+.q-text { font-size: 13.5px; font-weight: 500; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
+.q-why { font-size: 12px; color: var(--muted); margin-bottom: 12px; font-style: italic; }
+.q-input { width: 100%; border: 1.5px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--font-b); font-size: 13px; resize: vertical; min-height: 72px; outline: none; line-height: 1.5; }
+.q-input:focus { border-color: var(--sky); }
+
+/* ── SUBMIT SECTION ── */
+.submit-section { background: var(--navy); border-radius: var(--radius); padding: 28px 32px; margin-top: 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.submit-text h3 { font-family: var(--font-h); font-size: 20px; color: white; margin-bottom: 6px; }
+.submit-text p { font-size: 13px; color: rgba(255,255,255,0.6); }
+.submit-btn { background: var(--gold); color: var(--navy); border: none; border-radius: 8px; padding: 12px 28px; font-family: var(--font-b); font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; white-space: nowrap; }
+.submit-btn:hover { opacity: 0.9; }
+
+/* ── PROGRESS BAR ── */
+.progress-bar { background: #F1F5F9; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 16px; }
+.progress-label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.progress-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--sky), var(--navy)); border-radius: 3px; transition: width 0.3s; }
+.progress-pct { font-size: 12px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+
+/* ── STATUS BADGE ── */
+.status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 3px 9px; border-radius: 10px; }
+.draft { background: #FEF3C7; color: #92400E; }
+
+@media (max-width: 640px) {
+  .header-inner, .how-banner-inner, .main { padding-left: 20px; padding-right: 20px; }
+  .header h1 { font-size: 24px; }
+  .context-grid { grid-template-columns: 1fr; }
+  .nfr-row { grid-template-columns: 1fr; }
+  .submit-section { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-eyebrow">SSB · Architecture Agent Suite · Phase 1 Requirements</div>
+    <h1>Walmart In-Cart Scheduling — Requirements Input</h1>
+    <div class="header-sub">INIT-0042 · DA-0042 · Requirements gathering questionnaire — async</div>
+    <div class="header-meta">
+      <div class="header-meta-item"><span>Your role</span><strong>eCommerce Sales — Benefit Owner</strong></div>
+      <div class="header-meta-item"><span>Sent by</span><strong>Product Owner Agent</strong></div>
+      <div class="header-meta-item"><span>Response due</span><strong>12 May 2026 (3 business days)</strong></div>
+      <div class="header-meta-item"><span>Estimated time</span><strong>15–20 minutes</strong></div>
+    </div>
+  </div>
+  <div class="header-strip"></div>
+</div>
+
+<!-- HOW TO RESPOND -->
+<div class="how-banner">
+  <div class="how-banner-inner">
+    <p><strong>How to use this form:</strong> Requirements below have been drafted from the Phase 0 demand assessment and ServiceNow responses you already provided. <strong>React to each one</strong> — confirm, reject, modify, or flag for discussion. You don't need to generate requirements from scratch. Open questions at the end cover gaps that couldn't be inferred.</p>
+    <div class="sla-pill">⏱ Due 12 May · auto-escalates at 5 days</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- PROGRESS -->
+  <div class="progress-bar">
+    <span class="progress-label">Completion</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="context-box">
+    <h3>Initiative context</h3>
+    <p>Walmart is launching in-cart scheduling for home delivery of large items. SSB must integrate with RXO (Walmart's logistics partner) to enable customers to select delivery windows at checkout and track their order through to delivery, while meeting Walmart's SDAS compliance requirements.</p>
+    <div class="context-grid">
+      <div class="context-cell"><div class="label">Business problem</div><div class="value">Customers cannot select delivery windows during Walmart checkout — SSB loses orders to competitors who offer scheduling</div></div>
+      <div class="context-cell"><div class="label">Desired outcome</div><div class="value">Full in-cart scheduling live before Q3 2026, meeting Walmart SDAS compliance criteria</div></div>
+      <div class="context-cell"><div class="label">Phase 0 OKR link</div><div class="value">OKR-2026-04 — Walmart channel growth 28% YoY</div></div>
+      <div class="context-cell"><div class="label">Preliminary estimate</div><div class="value">$290K IT delivery (base) · 22 weeks · June 2026 start</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: FUNCTIONAL REQUIREMENTS -->
+  <div class="section-header">
+    <h2>Functional requirements</h2>
+    <span class="section-tag">Drafted from Phase 0 context</span>
+    <span class="status-badge draft">Draft — needs your input</span>
+  </div>
+  <div class="section-divider"></div>
+
+  <!-- REQ-01 -->
+  <div class="req-card" data-req="req-01">
+    <div class="req-card-header">
+      <span class="req-id">REQ-01</span>
+      <div>
+        <div class="req-text">When a customer adds an eligible large item to their Walmart cart, they can select a preferred delivery window (date + time slot) before checkout completes.</div>
+        <div class="req-source"><span class="source-dot"></span>Source: Phase 0 business problem statement + SDAS programme requirement</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>This is the core capability. The window options must come from RXO's availability API in real time.</p>
+      <div class="reaction-row">
+        <button class="react-btn confirm" onclick="react(this,'req-01','confirm')">✓ Confirm</button>
+        <button class="react-btn reject" onclick="react(this,'req-01','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'req-01','modify')">✎ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'req-01','discuss')">⊞ Needs discussion</button>
+      </div>
+      <div class="modify-area" id="mod-req-01">
+        <label>Your modified version</label>
+        <textarea placeholder="Write your version of this requirement…"></textarea>
+      </div>
+      <div class="priority-section">
+        <div class="priority-label">Priority (MoSCoW)</div>
+        <div class="priority-pills">
+          <button class="priority-pill must" onclick="setPriority(this,'req-01','must')">Must have</button>
+          <button class="priority-pill should" onclick="setPriority(this,'req-01','should')">Should have</button>
+          <button class="priority-pill could" onclick="setPriority(this,'req-01','could')">Could have</button>
+          <button class="priority-pill wont" onclick="setPriority(this,'req-01','wont')">Won't have this release</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQ-02 -->
+  <div class="req-card" data-req="req-02">
+    <div class="req-card-header">
+      <span class="req-id">REQ-02</span>
+      <div>
+        <div class="req-text">After a delivery window is selected, the customer receives a confirmation containing the window, order reference, and a link to track their delivery status.</div>
+        <div class="req-source"><span class="source-dot"></span>Source: SDAS programme requirement + comparable initiative SN-0183 (Shopify B2B)</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>Confirmation can be email, SMS, or in-app notification depending on Walmart's preferred channel. Channel preference should be clarified with Walmart.</p>
+      <div class="reaction-row">
+        <button class="react-btn confirm" onclick="react(this,'req-02','confirm')">✓ Confirm</button>
+        <button class="react-btn reject" onclick="react(this,'req-02','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'req-02','modify')">✎ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'req-02','discuss')">⊞ Needs discussion</button>
+      </div>
+      <div class="modify-area" id="mod-req-02">
+        <label>Your modified version</label>
+        <textarea placeholder="Write your version of this requirement…"></textarea>
+      </div>
+      <div class="priority-section">
+        <div class="priority-label">Priority (MoSCoW)</div>
+        <div class="priority-pills">
+          <button class="priority-pill must" onclick="setPriority(this,'req-02','must')">Must have</button>
+          <button class="priority-pill should" onclick="setPriority(this,'req-02','should')">Should have</button>
+          <button class="priority-pill could" onclick="setPriority(this,'req-02','could')">Could have</button>
+          <button class="priority-pill wont" onclick="setPriority(this,'req-02','wont')">Won't have this release</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQ-03 -->
+  <div class="req-card" data-req="req-03">
+    <div class="req-card-header">
+      <span class="req-id">REQ-03</span>
+      <div>
+        <div class="req-text">Customers can reschedule their delivery window up to 24 hours before the scheduled delivery without contacting customer service.</div>
+        <div class="req-source"><span class="source-dot"></span>Source: Inferred from SDAS customer experience standards</div>
+      </div>
+    </div>
+    <div class="req-body">
+      <p>This is inferred — confirm whether Walmart requires self-serve rescheduling or whether it goes through Walmart's customer service.</p>
+      <div class="reaction-row">
+        <button class="react-btn confirm" onclick="react(this,'req-03','confirm')">✓ Confirm</button>
+        <button class="react-btn reject" onclick="react(this,'req-03','reject')">✗ Reject</button>
+        <button class="react-btn modify" onclick="react(this,'req-03','modify')">✎ Modify</button>
+        <button class="react-btn discuss" onclick="react(this,'req-03','discuss')">⊞ Needs discussion</button>
+      </div>
+      <div class="modify-area" id="mod-req-03">
+        <label>Your modified version</label>
+        <textarea placeholder="Write your version of this requirement…"></textarea>
+      </div>
+      <div class="priority-section">
+        <div class="priority-label">Priority (MoSCoW)</div>
+        <div class="priority-pills">
+          <button class="priority-pill must" onclick="setPriority(this,'req-03','must')">Must have</button>
+          <button class="priority-pill should" onclick="setPriority(this,'req-03','should')">Should have</button>
+          <button class="priority-pill could" onclick="setPriority(this,'req-03','could')">Could have</button>
+          <button class="priority-pill wont" onclick="setPriority(this,'req-03','wont')">Won't have this release</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: NFR ELICITATION -->
+  <div class="section-header" style="margin-top:40px">
+    <h2>Non-functional requirements</h2>
+    <span class="section-tag">Pre-populated from SN actuals — confirm or adjust</span>
+  </div>
+  <div class="section-divider"></div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Thresholds below are based on comparable past initiatives (SN-0183, SN-0197). Adjust the "Your threshold" column where your team's requirements differ.</p>
+
+  <div class="nfr-card">
+    <div class="nfr-header">
+      <span class="nfr-title">Performance &amp; availability</span>
+    </div>
+    <div class="nfr-body">
+      <div class="nfr-row nfr-row-header">
+        <div>Requirement</div>
+        <div style="text-align:center">Proposed (from actuals)</div>
+        <div style="text-align:center">Your threshold</div>
+      </div>
+      <div class="nfr-row">
+        <div class="nfr-desc">Delivery window lookup response time (p99)</div>
+        <div class="nfr-proposed">&lt; 1.5s</div>
+        <input class="nfr-input" type="text" placeholder="Confirm or change"/>
+      </div>
+      <div class="nfr-row">
+        <div class="nfr-desc">System availability during Walmart peak hours (8am–10pm CT)</div>
+        <div class="nfr-proposed">99.9%</div>
+        <input class="nfr-input" type="text" placeholder="Confirm or change"/>
+      </div>
+      <div class="nfr-row">
+        <div class="nfr-desc">Maximum acceptable RTO (recovery time objective)</div>
+        <div class="nfr-proposed">4 hours</div>
+        <input class="nfr-input" type="text" placeholder="Confirm or change"/>
+      </div>
+      <div class="nfr-row">
+        <div class="nfr-desc">Concurrent users at peak (Black Friday estimate)</div>
+        <div class="nfr-proposed">5,000</div>
+        <input class="nfr-input" type="text" placeholder="Confirm or change"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: OPEN QUESTIONS -->
+  <div class="section-header" style="margin-top:40px">
+    <h2>Open questions</h2>
+    <span class="section-tag">5 questions — gaps not coverable from Phase 0 context</span>
+  </div>
+  <div class="section-divider"></div>
+
+  <div class="question-card">
+    <div class="q-num">Question 1 of 5</div>
+    <div class="q-text">What is the maximum number of delivery windows Walmart expects RXO to offer per eligible item per day?</div>
+    <div class="q-why">Why we need this: this drives the UI design and determines whether a calendar view or a simple list is appropriate. It also affects the RXO API call volume estimate.</div>
+    <textarea class="q-input" placeholder="Your answer…"></textarea>
+  </div>
+
+  <div class="question-card">
+    <div class="q-num">Question 2 of 5</div>
+    <div class="q-text">Are there product categories on Walmart Marketplace that should be excluded from in-cart scheduling in the first release?</div>
+    <div class="q-why">Why we need this: exclusion rules determine the eligibility check logic and whether this is a simple flag or a complex product-attribute lookup.</div>
+    <textarea class="q-input" placeholder="Your answer…"></textarea>
+  </div>
+
+  <div class="question-card">
+    <div class="q-num">Question 3 of 5</div>
+    <div class="q-text">What happens when a customer selects a delivery window but the order subsequently fails payment authorization? Should the window be held or released?</div>
+    <div class="q-why">Why we need this: this is the most likely error path in production and determines whether we need a distributed reservation system with timeout handling.</div>
+    <textarea class="q-input" placeholder="Your answer…"></textarea>
+  </div>
+
+  <div class="question-card">
+    <div class="q-num">Question 4 of 5</div>
+    <div class="q-text">Has Walmart confirmed whether MLMQ (Multi-Line Multi-Quantity) API integration is mandatory for the first release, or is it optional?</div>
+    <div class="q-why">Why we need this: MLMQ scope is the single largest cost variable — mandatory MLMQ adds an estimated $60K–$120K and 4–6 weeks to the estimate. A clear answer here locks the Phase 2 scope.</div>
+    <textarea class="q-input" placeholder="Your answer…"></textarea>
+  </div>
+
+  <div class="question-card">
+    <div class="q-num">Question 5 of 5</div>
+    <div class="q-text">Who at Walmart is the technical point of contact for SDAS API documentation and certification testing? Do we have an active relationship, or does SSB need to initiate this?</div>
+    <div class="q-why">Why we need this: Walmart SDAS certification requires a dedicated test environment and a Walmart-assigned review. The lead time for this relationship is 4–8 weeks and may affect the Phase 2 start date.</div>
+    <textarea class="q-input" placeholder="Your answer…"></textarea>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-section">
+    <div class="submit-text">
+      <h3>Ready to submit?</h3>
+      <p>Responses are saved to ServiceNow task SN-2026-04421 and passed directly to the Product Owner agent for requirements consolidation.</p>
+    </div>
+    <button class="submit-btn" onclick="handleSubmit()">Submit responses →</button>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const state = { reactions: {}, priorities: {}, progress: 0 };
+const totalItems = 3 + 4 + 5; // reqs + nfrs + questions
+
+function react(btn, id, type) {
+  const card = document.querySelector(`[data-req="${id}"]`);
+  card.querySelectorAll('.react-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.reactions[id] = type;
+
+  const modArea = document.getElementById(`mod-${id}`);
+  if (modArea) modArea.classList.toggle('open', type === 'modify');
+
+  // Update card border
+  card.style.borderLeftWidth = '3px';
+  const colors = { confirm: '#059669', reject: '#DC2626', modify: '#D97706', discuss: '#2563EB' };
+  card.style.borderLeftColor = colors[type] || '#E2E8F0';
+
+  updateProgress();
+}
+
+function setPriority(btn, id, level) {
+  const section = btn.closest('.priority-pills');
+  section.querySelectorAll('.priority-pill').forEach(b => {
+    b.classList.remove('must','should','could','wont');
+    b.style.fontWeight = '';
+  });
+  btn.classList.add(level);
+  state.priorities[id] = level;
+  updateProgress();
+}
+
+function updateProgress() {
+  const reacted = Object.keys(state.reactions).length;
+  const nfrInputs = document.querySelectorAll('.nfr-input');
+  const nfrFilled = Array.from(nfrInputs).filter(i => i.value.trim()).length;
+  const qInputs = document.querySelectorAll('.q-input');
+  const qFilled = Array.from(qInputs).filter(i => i.value.trim()).length;
+  const total = 3 + nfrInputs.length + qInputs.length;
+  const done = reacted + nfrFilled + qFilled;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+document.querySelectorAll('.nfr-input, .q-input').forEach(el => {
+  el.addEventListener('input', updateProgress);
+});
+
+function handleSubmit() {
+  const unanswered = [];
+  ['req-01','req-02','req-03'].forEach(id => {
+    if (!state.reactions[id]) unanswered.push(id);
+  });
+  if (unanswered.length) {
+    alert(`Please react to all requirements before submitting.\nMissing: ${unanswered.join(', ')}`);
+    return;
+  }
+  const btn = document.querySelector('.submit-btn');
+  btn.textContent = '✓ Submitted — thank you';
+  btn.style.background = '#059669';
+  btn.style.color = 'white';
+  btn.disabled = true;
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-pct').textContent = '100%';
+}
+</script>
+</body>
+</html>

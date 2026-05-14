@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Architecture Agent Suite — Draft Communications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #193054; --sky: #6AB9E6; --gold: #FFD302;
+  --bg: #F4F6FA; --card: #FFFFFF;
+  --text: #1A2333; --muted: #64748B; --border: #E2E8F0; --border-dark: #C8D4E0;
+  --green: #059669; --green-bg: #ECFDF5; --green-border: #6EE7B7;
+  --amber: #D97706; --amber-bg: #FFFBEB; --amber-border: #FCD34D;
+  --red: #DC2626; --red-bg: #FEF2F2; --red-border: #FCA5A5;
+  --blue-bg: #EFF6FF; --purple: #534AB7; --purple-bg: #f0ebff; --purple-border: #AFA9EC;
+  --teal: #0F6E56; --teal-bg: #E1F5EE; --teal-border: #5DCAA5;
+  --font-h: 'DM Serif Display', Georgia, serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', monospace;
+}
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-b); color: var(--text); background: var(--bg); }
+
+/* ── HEADER ── */
+.header { background: var(--navy); }
+.header-inner { max-width: 1100px; margin: 0 auto; padding: 28px 40px 0; }
+.header-eyebrow { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; }
+.header h1 { font-family: var(--font-h); font-size: 28px; color: white; line-height: 1.15; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+.header-strip { height: 3px; background: linear-gradient(90deg, var(--gold), var(--sky)); margin-top: 22px; }
+
+/* ── LAYOUT ── */
+.layout { max-width: 1100px; margin: 0 auto; padding: 28px 40px 60px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+
+/* ── SIDEBAR ── */
+.sidebar { position: sticky; top: 20px; align-self: start; }
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); padding: 0 10px 6px; }
+.sidebar-link { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: var(--muted); cursor: pointer; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; }
+.sidebar-link:hover { background: white; color: var(--navy); }
+.sidebar-link.active { background: white; color: var(--navy); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.sidebar-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-submitter { background: var(--purple); }
+.dot-owner { background: var(--amber); }
+.dot-stakeholder { background: var(--sky); }
+.dot-vendor { background: #EF9F27; }
+.dot-itldr { background: var(--teal); }
+.dot-reviewer { background: var(--navy); }
+.dot-dpc { background: #6B7280; }
+.dot-leadership { background: var(--red); }
+.dot-delivery { background: var(--green); }
+.sidebar-count { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--muted); }
+
+/* ── MAIN ── */
+.main { min-width: 0; }
+
+/* ── COMMS NOTE BANNER ── */
+.mcp-banner { background: var(--navy); border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: flex; gap: 14px; align-items: flex-start; }
+.mcp-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mcp-text h3 { font-size: 13px; font-weight: 600; color: white; margin-bottom: 4px; }
+.mcp-text p { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+.mcp-text code { font-family: var(--font-m); font-size: 11px; background: rgba(255,255,255,0.15); color: var(--gold); padding: 1px 6px; border-radius: 3px; }
+
+/* ── RECIPIENT GROUP ── */
+.recipient-group { margin-bottom: 36px; scroll-margin-top: 20px; }
+.group-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+.group-dot { width: 10px; height: 10px; border-radius: 50%; }
+.group-header h2 { font-family: var(--font-h); font-size: 18px; color: var(--navy); }
+.group-count { font-size: 11px; font-weight: 600; color: var(--muted); background: #F1F5F9; padding: 2px 8px; border-radius: 10px; margin-left: auto; }
+
+/* ── COMM CARD ── */
+.comm-card { background: white; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.comm-card-header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.comm-card-header:hover { background: #FAFBFD; }
+.comm-id { font-family: var(--font-m); font-size: 10px; font-weight: 700; color: var(--muted); background: #F1F5F9; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.comm-trigger { flex: 1; font-size: 12px; font-weight: 600; color: var(--text); }
+.comm-phase-badge { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+.p0 { background: #EEF2FF; color: #3730A3; }
+.p1 { background: var(--blue-bg); color: #1E40AF; }
+.p2 { background: var(--teal-bg); color: var(--teal); }
+.p3 { background: var(--amber-bg); color: #92400E; }
+.p4 { background: var(--red-bg); color: #991B1B; }
+.comm-channel { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.comm-chevron { color: var(--muted); transition: transform 0.2s; font-size: 12px; }
+.comm-card.open .comm-chevron { transform: rotate(180deg); }
+
+.comm-card-body { display: none; padding: 16px; border-top: 1px solid var(--border); }
+.comm-card.open .comm-card-body { display: block; }
+
+/* ── EMAIL PREVIEW ── */
+.email-preview { background: #FAFBFD; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.email-header { padding: 10px 14px; background: white; border-bottom: 1px solid var(--border); }
+.email-field { display: flex; gap: 8px; font-size: 12px; line-height: 1.7; }
+.email-field-label { color: var(--muted); font-weight: 600; min-width: 50px; font-size: 11px; }
+.email-field-value { color: var(--text); }
+.email-field-value .token { font-family: var(--font-m); font-size: 10px; background: var(--purple-bg); color: var(--purple); padding: 0 5px; border-radius: 3px; }
+.email-subject { padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--navy); background: white; }
+.email-body { padding: 14px; font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+.email-body .hi { color: var(--navy); font-weight: 600; }
+.email-body .token { font-family: var(--font-m); font-size: 10px; background: var(--purple-bg); color: var(--purple); padding: 0 4px; border-radius: 3px; }
+.email-body .cta { display: inline-block; margin: 10px 0; background: var(--navy); color: white; padding: 7px 16px; border-radius: 6px; font-weight: 600; font-size: 12px; text-decoration: none; }
+.email-body .link { color: var(--sky); text-decoration: underline; }
+.email-body .sig { color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* ── NOTES ── */
+.comm-notes { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.comm-note { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: var(--muted); line-height: 1.4; }
+.comm-note-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); margin-top: 4px; flex-shrink: 0; }
+
+/* ── CHANNEL TAGS ── */
+.channel-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.channel-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; border: 1px solid; }
+.ch-email { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+.ch-sn    { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
+.ch-both  { background: var(--amber-bg); color: #92400E; border-color: var(--amber-border); }
+
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; padding: 16px 20px; }
+  .sidebar { position: static; display: none; }
+  .header-inner { padding: 20px 20px 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-eyebrow">SSB · Architecture Agent Suite · Internal Reference</div>
+    <h1>Draft Communications — All Phases</h1>
+    <div class="header-sub">54 automated messages · 9 recipient groups · Microsoft 365 / ServiceNow channels</div>
+  </div>
+  <div class="header-strip"></div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Recipients</div>
+    <button class="sidebar-link active" onclick="scrollTo('submitter')"><span class="sidebar-dot dot-submitter"></span>Demand submitter<span class="sidebar-count">16</span></button>
+    <button class="sidebar-link" onclick="scrollTo('owner')"><span class="sidebar-dot dot-owner"></span>Benefit owner<span class="sidebar-count">6</span></button>
+    <button class="sidebar-link" onclick="scrollTo('stakeholder')"><span class="sidebar-dot dot-stakeholder"></span>Stakeholders<span class="sidebar-count">4</span></button>
+    <button class="sidebar-link" onclick="scrollTo('vendor')"><span class="sidebar-dot dot-vendor"></span>Sourcing / Legal / Security<span class="sidebar-count">6</span></button>
+    <button class="sidebar-link" onclick="scrollTo('itldr')"><span class="sidebar-dot dot-itldr"></span>IT leaders<span class="sidebar-count">7</span></button>
+    <button class="sidebar-link" onclick="scrollTo('reviewer')"><span class="sidebar-dot dot-reviewer"></span>Human reviewer<span class="sidebar-count">4</span></button>
+    <button class="sidebar-link" onclick="scrollTo('dpc')"><span class="sidebar-dot dot-dpc"></span>DPC / pipeline<span class="sidebar-count">6</span></button>
+    <button class="sidebar-link" onclick="scrollTo('leadership')"><span class="sidebar-dot dot-leadership"></span>Leadership / sponsor<span class="sidebar-count">4</span></button>
+    <button class="sidebar-link" onclick="scrollTo('delivery')"><span class="sidebar-dot dot-delivery"></span>Delivery team<span class="sidebar-count">1</span></button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- MCP BANNER -->
+  <div class="mcp-banner">
+    <div class="mcp-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 6 10-6"/></svg>
+    </div>
+    <div class="mcp-text">
+      <h3>Microsoft 365 MCP integration — planned</h3>
+      <p>These communications are drafted for automated dispatch via Outlook / Microsoft 365 MCP connector. <code>{{tokens}}</code> are substituted at send time from the demand assessment and initiative record. Channel is <strong>email</strong> for external/leadership recipients and <strong>ServiceNow task</strong> for internal approvals. Both will be sent when Microsoft 365 MCP is connected.</p>
+    </div>
+  </div>
+
+  <!-- ── DEMAND SUBMITTER ── -->
+  <div class="recipient-group" id="submitter">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--purple)"></span>
+      <h2>Demand submitter</h2>
+      <span class="group-count">16 messages</span>
+    </div>
+
+    <!-- C01 -->
+    <div class="comm-card" id="C01">
+      <div class="comm-card-header" onclick="toggle('C01')">
+        <span class="comm-id">C01</span>
+        <span class="comm-trigger">Idea assessment — what's missing to become a scoreable demand</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">10-day response deadline</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{submitter.email}}</span></span></div>
+            <div class="email-field"><span class="email-field-label">From:</span><span class="email-field-value">SSB Architecture Pipeline &lt;noreply-arch@sertasimmons.com&gt;</span></div>
+            <div class="email-field"><span class="email-field-label">SN task:</span><span class="email-field-value"><span class="token">{{demand.sn_task_id}}</span> · Due <span class="token">{{deadline.idea_response}}</span></span></div>
+          </div>
+          <div class="email-subject">Your idea needs a little more detail before we can assess it — <span class="token">{{demand.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{submitter.first_name}}</span>,</span>
+
+Thanks for submitting your idea. Before it can enter scoring, we need a bit more information to understand what you're looking to achieve and why it matters.
+
+<strong>What's needed:</strong>
+<span class="token">{{idea.missing_fields_list}}</span>
+
+<strong>The question we need you to answer:</strong>
+<span class="token">{{idea.gap_questions}}</span>
+
+Once you've added these details, reply to the ServiceNow task below and we'll pick it up within 24 hours.
+
+<a class="cta">Respond in ServiceNow →</a>
+
+<strong>Deadline:</strong> <span class="token">{{deadline.idea_response}}</span> (10 business days). If we don't hear back by then, this idea will be closed and you can re-submit at any time.
+
+<span class="sig">SSB Architecture Pipeline · Automated · Questions? Contact <span class="token">{{dpc.email}}</span></span></div>
+        </div>
+        <div class="comm-notes">
+          <div class="comm-note"><span class="comm-note-dot"></span>Triggered at Step 1 when submission lacks business_problem or desired_outcome</div>
+          <div class="comm-note"><span class="comm-note-dot"></span>missing_fields_list and gap_questions are generated by the agent from what's absent</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C03 -->
+    <div class="comm-card" id="C03">
+      <div class="comm-card-header" onclick="toggle('C03')">
+        <span class="comm-id">C03</span>
+        <span class="comm-trigger">Qualification questionnaire sent — 3-day response window</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">72-hour deadline</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{submitter.email}}</span></span></div>
+            <div class="email-field"><span class="email-field-label">SN task:</span><span class="email-field-value"><span class="token">{{demand.qq_sn_task_id}}</span> · Due <span class="token">{{deadline.qq_response}}</span></span></div>
+          </div>
+          <div class="email-subject">A few quick questions before we score your demand — <span class="token">{{demand.title}}</span> [<span class="token">{{demand.id}}</span>]</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{submitter.first_name}}</span>,</span>
+
+Your demand has been received and we're ready to score it. We just need a few answers to make sure the assessment is accurate. These are targeted to gaps in what you submitted — we won't ask for anything you already told us.
+
+<span class="token">{{qq.questions_formatted}}</span>
+
+Please respond directly in the ServiceNow task. This takes most people 5–10 minutes.
+
+<a class="cta">Answer questions in ServiceNow →</a>
+
+<strong>Deadline:</strong> <span class="token">{{deadline.qq_response}}</span> (72 hours). Scoring starts as soon as we receive your answers.
+
+<span class="sig">SSB Architecture Pipeline · Automated · Demand ID: <span class="token">{{demand.id}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C07 PROCEED -->
+    <div class="comm-card" id="C07a">
+      <div class="comm-card-header" onclick="toggle('C07a')">
+        <span class="comm-id">C07a</span>
+        <span class="comm-trigger">Routing decision: approved for Phase 1 pipeline</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email</span><span class="channel-tag ch-sn">ServiceNow record updated</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{submitter.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Your demand has been approved for the architecture pipeline — <span class="token">{{demand.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{submitter.first_name}}</span>,</span>
+
+Your demand <strong><span class="token">{{demand.id}}</span></strong> has been scored and approved for the architecture pipeline.
+
+<strong>Score:</strong> <span class="token">{{demand.composite_score}}</span> (Band <span class="token">{{demand.band}}</span>)
+<strong>Track:</strong> <span class="token">{{demand.pipeline_track}}</span>
+<strong>Estimated Phase 1 start:</strong> <span class="token">{{routing.earliest_start}}</span>
+
+<strong>Before Phase 1 can start:</strong>
+<span class="token">{{routing.conditions_list}}</span>
+
+The Product Owner will contact you at the start of Phase 1 to kick off requirements. In the meantime, if you have supporting documents (business cases, existing research, supporting communications with key accounts), please attach them to ServiceNow task <span class="token">{{demand.sn_record_id}}</span>.
+
+<span class="sig">SSB Architecture Pipeline · Initiative ID: <span class="token">{{initiative.id}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C08 DEFER -->
+    <div class="comm-card" id="C08">
+      <div class="comm-card-header" onclick="toggle('C08')">
+        <span class="comm-id">C08</span>
+        <span class="comm-trigger">Routing decision: deferred — coaching response</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{submitter.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Your demand has been deferred to the next planning cycle — <span class="token">{{demand.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{submitter.first_name}}</span>,</span>
+
+Your demand <strong><span class="token">{{demand.id}}</span></strong> has been assessed and deferred to the <span class="token">{{routing.deferral_horizon}}</span> planning cycle (Band <span class="token">{{demand.band}}</span>, score <span class="token">{{demand.composite_score}}</span>).
+
+<strong>What held it back:</strong>
+<span class="token">{{coaching.lowest_dimension_explanation}}</span>
+
+<strong>What would change the outcome:</strong>
+<span class="token">{{coaching.resubmission_criteria}}</span>
+
+<strong>OKRs this demand could link to:</strong>
+<span class="token">{{coaching.relevant_okr_ids}}</span>
+
+Your demand will be re-assessed automatically at the next quarterly planning cycle. You can also strengthen and re-submit at any time — if the business case has materially changed, it will be re-scored immediately rather than waiting for the quarterly cycle.
+
+<span class="sig">SSB Architecture Pipeline · Re-assessment scheduled: <span class="token">{{routing.reassessment_date}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C09 REJECT -->
+    <div class="comm-card" id="C09">
+      <div class="comm-card-header" onclick="toggle('C09')">
+        <span class="comm-id">C09</span>
+        <span class="comm-trigger">Routing decision: rejected — coaching response</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{submitter.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Your demand did not meet the scoring threshold — <span class="token">{{demand.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{submitter.first_name}}</span>,</span>
+
+Your demand <strong><span class="token">{{demand.id}}</span></strong> has been scored and cannot proceed at this time (Band D, score <span class="token">{{demand.composite_score}}</span>).
+
+<strong>Why:</strong>
+<span class="token">{{coaching.rejection_reason_detailed}}</span>
+
+<strong>What a re-submission would need to demonstrate:</strong>
+<span class="token">{{coaching.resubmission_criteria}}</span>
+
+<strong>Principles that would support this demand if the link were made:</strong>
+<span class="token">{{coaching.relevant_principles}}</span>
+
+This is not a permanent decision. If the business case changes materially — new regulatory driver, new financial data, new strategic alignment — you can re-submit and it will be scored fresh.
+
+<span class="sig">SSB Architecture Pipeline · Questions? <span class="token">{{dpc.email}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C15 Phase 1 complete -->
+    <div class="comm-card" id="C15">
+      <div class="comm-card-header" onclick="toggle('C15')">
+        <span class="comm-id">C15</span>
+        <span class="comm-trigger">Phase 1 complete — PO spec ready for your review</span>
+        <span class="comm-phase-badge p1">Phase 1</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email</span><span class="channel-tag ch-sn">Approval task in ServiceNow</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{submitter.email}}</span>, <span class="token">{{benefit_owner.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Requirements complete — your sign-off needed before architecture begins · <span class="token">{{initiative.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{submitter.first_name}}</span>,</span>
+
+Phase 1 is complete for <strong><span class="token">{{initiative.title}}</span></strong>. The Product Owner has documented <span class="token">{{po_spec.story_count}}</span> user stories, <span class="token">{{po_spec.nfr_count}}</span> non-functional requirements, and an MVP scope — all linked to your Phase 0 objectives.
+
+<strong>Key decisions in the spec:</strong>
+<span class="token">{{po_spec.executive_summary}}</span>
+
+<strong>Assumptions made (where stakeholders did not respond):</strong>
+<span class="token">{{po_spec.assumptions_list}}</span>
+
+Your sign-off is required before architecture work begins. Please review the full spec in ServiceNow and approve or raise questions.
+
+<a class="cta">Review and approve in ServiceNow →</a>
+
+<strong>Deadline:</strong> <span class="token">{{gate12.approval_deadline}}</span>
+
+<span class="sig">SSB Architecture Pipeline · Initiative: <span class="token">{{initiative.id}}</span> · Phase 2 start: <span class="token">{{phase2.estimated_start}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /submitter -->
+
+  <!-- ── BENEFIT OWNER ── -->
+  <div class="recipient-group" id="owner">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--amber)"></span>
+      <h2>Benefit owner / named approver</h2>
+      <span class="group-count">6 messages</span>
+    </div>
+
+    <!-- C17 CapEx budget request -->
+    <div class="comm-card" id="C17">
+      <div class="comm-card-header" onclick="toggle('C17')">
+        <span class="comm-id">C17</span>
+        <span class="comm-trigger">Enhancement track — CapEx budget confirmation request</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">5-day response deadline</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{benefit_owner.email}}</span>, <span class="token">{{finance_lead.email}}</span></span></div>
+          </div>
+          <div class="email-subject">CapEx budget confirmation needed to dispatch enhancement — <span class="token">{{enhancement.title}}</span> [<span class="token">{{enhancement.id}}</span>]</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{benefit_owner.first_name}}</span>,</span>
+
+Enhancement <strong><span class="token">{{enhancement.id}}</span></strong> has been assessed and approved as a CapEx enhancement (≤160hrs). The enhancement brief is ready to dispatch to the delivery team — we just need budget confirmation before we send it.
+
+<strong>Baseline cost:</strong> <span class="token">{{enhancement.baseline_cost_usd}}</span> (derived from ServiceNow historical actuals — directional sizing; delivery team confirms final estimate before starting)
+<strong>Estimated delivery:</strong> <span class="token">{{enhancement.estimated_weeks}}</span> weeks from start
+<strong>Benefit:</strong> <span class="token">{{enhancement.desired_outcome}}</span>
+
+Please confirm the CapEx budget source in the ServiceNow task below. Once confirmed, the brief will be dispatched to the delivery team within 2 business days.
+
+<a class="cta">Confirm budget in ServiceNow →</a>
+
+<strong>Deadline:</strong> <span class="token">{{deadline.budget_confirmation}}</span>. If not confirmed within 10 business days, the brief will be parked and you'll need to re-confirm to restart.
+
+<span class="sig">SSB Architecture Pipeline · Enhancement: <span class="token">{{enhancement.id}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C21 Compliance contract signature -->
+    <div class="comm-card" id="C21">
+      <div class="comm-card-header" onclick="toggle('C21')">
+        <span class="comm-id">C21</span>
+        <span class="comm-trigger">Compliance contract signature required — Gate 3→4</span>
+        <span class="comm-phase-badge p3">Phase 3</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{ea.email}}</span>, <span class="token">{{compliance_approver.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Compliance contract signature required before handoff begins · <span class="token">{{initiative.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{compliance_approver.first_name}}</span>,</span>
+
+Phase 3 compliance review is complete for <strong><span class="token">{{initiative.title}}</span></strong>. The compliance contract is ready for your signature before the handoff package can be generated.
+
+<strong>Frameworks assessed:</strong> <span class="token">{{compliance.frameworks_assessed}}</span>
+<strong>Blocking findings resolved:</strong> <span class="token">{{compliance.blocking_findings_count}}</span> (all clear)
+<strong>Risk register:</strong> <span class="token">{{compliance.open_risks_count}}</span> open risks — <span class="token">{{compliance.critical_risks}}</span> critical
+
+Please review and sign the compliance contract in ServiceNow.
+
+<a class="cta">Review and sign in ServiceNow →</a>
+
+<span class="sig">SSB Architecture Pipeline · Initiative: <span class="token">{{initiative.id}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /owner -->
+
+  <!-- ── STAKEHOLDERS ── -->
+  <div class="recipient-group" id="stakeholder">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--sky)"></span>
+      <h2>Stakeholders</h2>
+      <span class="group-count">4 messages</span>
+    </div>
+
+    <!-- C23 ARG questionnaire -->
+    <div class="comm-card" id="C23">
+      <div class="comm-card-header" onclick="toggle('C23')">
+        <span class="comm-id">C23</span>
+        <span class="comm-trigger">Async requirements questionnaire — your input needed</span>
+        <span class="comm-phase-badge p1">Phase 1</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">3-day response deadline</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{stakeholder.email}}</span></span></div>
+          </div>
+          <div class="email-subject">15 minutes of your time — requirements review for <span class="token">{{initiative.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{stakeholder.first_name}}</span>,</span>
+
+We're in Phase 1 requirements for <strong><span class="token">{{initiative.title}}</span></strong> and need your input as <span class="token">{{stakeholder.raci_role}}</span>.
+
+We've already drafted the requirements relevant to your domain from the project brief. We're not starting from blank — we just need you to tell us where we've got it right, where we're off, and what's missing.
+
+<strong>Estimated time:</strong> 15–20 minutes
+<strong>What you'll do:</strong> Confirm, reject, or modify each draft requirement, set priorities, and answer 5 focused questions
+
+<a class="cta">Open your requirements questionnaire →</a>
+
+<strong>Deadline:</strong> <span class="token">{{deadline.stakeholder_response}}</span> (3 business days). If we don't hear back, we'll document assumptions and proceed — you'll have another chance to review at sign-off.
+
+<span class="sig">SSB Architecture Pipeline · Initiative: <span class="token">{{initiative.id}}</span> · Product Owner: <span class="token">{{po.name}}</span></span></div>
+        </div>
+        <div class="comm-notes">
+          <div class="comm-note"><span class="comm-note-dot"></span>Link opens the async requirements questionnaire HTML deliverable hosted in SharePoint</div>
+          <div class="comm-note"><span class="comm-note-dot"></span>Each stakeholder group receives a version scoped to their domain only</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C26 Assumption notice -->
+    <div class="comm-card" id="C26">
+      <div class="comm-card-header" onclick="toggle('C26')">
+        <span class="comm-id">C26</span>
+        <span class="comm-trigger">Assumption documented — no response received after 8 days</span>
+        <span class="comm-phase-badge p1">Phase 1</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email — awareness only, no action required</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{stakeholder.email}}</span></span></div>
+          </div>
+          <div class="email-subject">FYI — assumptions documented for your domain · <span class="token">{{initiative.title}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{stakeholder.first_name}}</span>,</span>
+
+We haven't received your requirements input for <strong><span class="token">{{initiative.title}}</span></strong>, so we've documented assumptions for the requirements in your domain and are proceeding with Phase 1.
+
+<strong>Assumptions made for your domain:</strong>
+<span class="token">{{assumptions.list_for_stakeholder}}</span>
+
+These will be surfaced explicitly at the Phase 1 sign-off meeting and can be corrected there. If any of these are significantly wrong, please respond to this email or contact <span class="token">{{po.email}}</span> directly — there's still time to update before sign-off.
+
+<span class="sig">SSB Architecture Pipeline · Sign-off meeting: <span class="token">{{gate12.signoff_date}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /stakeholder -->
+
+  <!-- ── VENDOR TEAMS ── -->
+  <div class="recipient-group" id="vendor">
+    <div class="group-header">
+      <span class="group-dot" style="background:#EF9F27"></span>
+      <h2>Sourcing / Legal / Security</h2>
+      <span class="group-count">6 messages</span>
+    </div>
+
+    <!-- C27 VBP to Sourcing -->
+    <div class="comm-card" id="C27">
+      <div class="comm-card-header" onclick="toggle('C27')">
+        <span class="comm-id">C27</span>
+        <span class="comm-trigger">Vendor Briefing Pack dispatched — Sourcing team</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">Due: Phase 1 start date</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{sourcing_lead.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Vendor review required — early notice · <span class="token">{{initiative.title}}</span> [<span class="token">{{vbp.id}}</span>]</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{sourcing_lead.first_name}}</span>,</span>
+
+An initiative is entering the architecture pipeline that requires vendor or SaaS evaluation. We're notifying you at Phase 0 — before requirements are finalised — so your team has maximum lead time.
+
+<strong>Initiative:</strong> <span class="token">{{initiative.title}}</span>
+<strong>Vendor category:</strong> <span class="token">{{vbp.vendor_category}}</span>
+<strong>Estimated contract value:</strong> <span class="token">{{vbp.estimated_contract_value_usd}}</span>
+<strong>Net new vendor:</strong> <span class="token">{{vbp.net_new_vendor}}</span>
+<strong>Estimated go-live:</strong> <span class="token">{{initiative.estimated_go_live}}</span>
+
+<strong>What we need from Sourcing:</strong>
+Check whether this vendor is on the preferred vendor list or covered by an existing framework agreement. If an RFP or RFI is required, please initiate it and return the vendor shortlist by <span class="token">{{vbp.sourcing_due_date}}</span>.
+
+The full Vendor Briefing Pack is attached to ServiceNow task <span class="token">{{vbp.sourcing_sn_task_id}}</span>.
+
+<a class="cta">Open ServiceNow task →</a>
+
+<span class="sig">SSB Architecture Pipeline · VBP: <span class="token">{{vbp.id}}</span> · Gate 3→4 is blocked until this review is complete.</span></div>
+        </div>
+        <div class="comm-notes">
+          <div class="comm-note"><span class="comm-note-dot"></span>C28 (Legal) and C29 (Security) follow the same structure with team-specific asks from the VBP</div>
+          <div class="comm-note"><span class="comm-note-dot"></span>All three sent simultaneously — parallel, not sequential</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /vendor -->
+
+  <!-- ── IT LEADERS ── -->
+  <div class="recipient-group" id="itldr">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--teal)"></span>
+      <h2>Domain IT leaders</h2>
+      <span class="group-count">7 messages</span>
+    </div>
+
+    <!-- C33 ITN at Phase 0 — vendor eval -->
+    <div class="comm-card" id="C33">
+      <div class="comm-card-header" onclick="toggle('C33')">
+        <span class="comm-id">C33</span>
+        <span class="comm-trigger">IT leader notification — vendor evaluation starting</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email — awareness, no action required</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{security_it_leader.email}}</span>, <span class="token">{{infra_it_leader.email}}</span></span></div>
+          </div>
+          <div class="email-subject">FYI — vendor evaluation starting in your domain · <span class="token">{{initiative.title}}</span> [ITN-<span class="token">{{itn.id}}</span>]</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{it_leader.first_name}}</span>,</span>
+
+<strong>What is happening:</strong> <span class="token">{{initiative.title}}</span> is entering the architecture pipeline. This initiative involves evaluating a <span class="token">{{vbp.vendor_category}}</span> vendor or SaaS platform. Vendor briefing packs have been sent to Sourcing, Legal, and Security to start their review processes.
+
+<strong>What this means for your domain:</strong>
+<span class="token">{{itn.domain_impact_bullets}}</span>
+
+<strong>What we need from you (if anything):</strong>
+<span class="token">{{itn.action_required_text}}</span>
+
+You'll receive further updates at each pipeline gate as the initiative progresses.
+
+<span class="sig">SSB Architecture Pipeline · Initiative: <span class="token">{{initiative.id}}</span> · Notification: ITN-<span class="token">{{itn.id}}</span></span></div>
+        </div>
+        <div class="comm-notes">
+          <div class="comm-note"><span class="comm-note-dot"></span>C34 (strategic-platform) and C35 (regulatory) follow the same structure with relevant domain impact</div>
+          <div class="comm-note"><span class="comm-note-dot"></span>C36–C39 are gate-pass notifications with the same template, progressively more detailed as phases complete</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C39 Gate 4 — Solution Approach delivered -->
+    <div class="comm-card" id="C39">
+      <div class="comm-card-header" onclick="toggle('C39')">
+        <span class="comm-id">C39</span>
+        <span class="comm-trigger">Handoff complete — Solution Approach delivered to all IT leaders</span>
+        <span class="comm-phase-badge p4">Phase 4</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email with HTML attachment</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value">All domain IT leaders with affected systems</span></div>
+          </div>
+          <div class="email-subject"><span class="token">{{initiative.title}}</span> — architecture complete, moving to delivery</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{it_leader.first_name}}</span>,</span>
+
+<strong><span class="token">{{initiative.title}}</span></strong> has completed the architecture pipeline and is moving to delivery. The Solution Approach document is attached and covers the agreed architecture, integration points, compliance controls, and delivery timeline.
+
+<strong>Key points for your domain:</strong>
+<span class="token">{{handoff.domain_summary}}</span>
+
+<strong>Delivery team:</strong> <span class="token">{{delivery.team_names}}</span>
+<strong>Go-live target:</strong> <span class="token">{{delivery.go_live_target}}</span>
+
+If you have questions about how this affects your systems, please contact <span class="token">{{dpc.email}}</span>.
+
+<span class="sig">SSB Architecture Pipeline · Initiative: <span class="token">{{initiative.id}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /itldr -->
+
+  <!-- ── HUMAN REVIEWER ── -->
+  <div class="recipient-group" id="reviewer">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--navy)"></span>
+      <h2>Human reviewer (Band A/B)</h2>
+      <span class="group-count">4 messages</span>
+    </div>
+
+    <!-- C40 Review request -->
+    <div class="comm-card" id="C40">
+      <div class="comm-card-header" onclick="toggle('C40')">
+        <span class="comm-id">C40</span>
+        <span class="comm-trigger">Demand assessment ready for your review and routing decision</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">3-day response window</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{reviewer.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Routing review needed — <span class="token">{{demand.title}}</span> · Band <span class="token">{{demand.band}}</span> · Score <span class="token">{{demand.composite_score}}</span></div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{reviewer.first_name}}</span>,</span>
+
+A Band <span class="token">{{demand.band}}</span> demand requires your routing decision before it can enter Phase 1.
+
+<strong>Demand:</strong> <span class="token">{{demand.title}}</span> [<span class="token">{{demand.id}}</span>]
+<strong>Submitted by:</strong> <span class="token">{{submitter.name}}</span>
+<strong>Score:</strong> <span class="token">{{demand.composite_score}}</span> (Band <span class="token">{{demand.band}}</span>)
+<strong>Recommendation:</strong> <span class="token">{{routing.recommendation}}</span>
+<strong>Proposed start:</strong> <span class="token">{{routing.earliest_start}}</span>
+<strong>Pipeline track:</strong> <span class="token">{{demand.pipeline_track}}</span>
+
+<strong>Score breakdown:</strong>
+ROI: <span class="token">{{scores.roi}}</span> · Strategic: <span class="token">{{scores.strategic}}</span> · Risk: <span class="token">{{scores.risk}}</span> · Dependency: <span class="token">{{scores.dependency}}</span>
+
+Please approve, override, or reject in ServiceNow. If you request more information, please be specific about what's needed — this allows the submitter to respond precisely rather than guessing.
+
+<a class="cta">Review demand in ServiceNow →</a>
+
+<strong>Decision needed by:</strong> <span class="token">{{deadline.reviewer_decision}}</span>. If no response is received, an automated reminder will be sent on day 3 and escalation to your manager on day 5.
+
+<span class="sig">SSB Architecture Pipeline · Full demand assessment attached.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /reviewer -->
+
+  <!-- ── DPC ── -->
+  <div class="recipient-group" id="dpc">
+    <div class="group-header">
+      <span class="group-dot" style="background:#6B7280"></span>
+      <h2>Delivery Pipeline Coordinator</h2>
+      <span class="group-count">6 messages</span>
+    </div>
+
+    <!-- C44 QQ stalled -->
+    <div class="comm-card" id="C44">
+      <div class="comm-card-header" onclick="toggle('C44')">
+        <span class="comm-id">C44</span>
+        <span class="comm-trigger">Qualification questionnaire stalled — submitter contact details</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-email">Email — internal pipeline alert</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{dpc.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Pipeline stall — QQ no response · <span class="token">{{demand.id}}</span> · Day 5</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{dpc.first_name}}</span>,</span>
+
+Demand <strong><span class="token">{{demand.id}}</span> — <span class="token">{{demand.title}}</span></strong> has had no qualification questionnaire response for 5 business days. Status is now <strong>qualifying-stalled</strong>.
+
+<strong>Submitter:</strong> <span class="token">{{submitter.name}}</span> · <span class="token">{{submitter.email}}</span> · <span class="token">{{submitter.phone}}</span>
+<strong>QQ sent:</strong> <span class="token">{{qq.sent_at}}</span>
+<strong>SN task:</strong> <span class="token">{{demand.qq_sn_task_id}}</span>
+<strong>Auto-close scheduled:</strong> <span class="token">{{deadline.qq_autoclose}}</span> (day 8)
+
+A direct follow-up from you may unblock this. If the submitter is unavailable, consider whether this demand should be re-assigned or closed.
+
+<span class="sig">SSB Architecture Pipeline · Automated pipeline alert</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dpc -->
+
+  <!-- ── LEADERSHIP ── -->
+  <div class="recipient-group" id="leadership">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--red)"></span>
+      <h2>Leadership / program sponsor</h2>
+      <span class="group-count">4 messages</span>
+    </div>
+
+    <!-- C50 Steering brief -->
+    <div class="comm-card" id="C50">
+      <div class="comm-card-header" onclick="toggle('C50')">
+        <span class="comm-id">C50</span>
+        <span class="comm-trigger">Steering brief — leadership decision required before pipeline entry</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span><span class="channel-tag ch-sn">10-day decision window</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{leadership_contact.email}}</span></span></div>
+          </div>
+          <div class="email-subject">Leadership decision required — <span class="token">{{demand.title}}</span> [STEER-<span class="token">{{steer.id}}</span>]</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{leadership_contact.first_name}}</span>,</span>
+
+A demand has been escalated for leadership decision before it can enter the architecture pipeline.
+
+<strong>Why leadership must decide:</strong> <span class="token">{{steer.escalation_reason}}</span>
+<strong>The decision:</strong> <span class="token">{{steer.decision_required}}</span>
+<strong>Score:</strong> Band <span class="token">{{demand.band}}</span> · <span class="token">{{demand.composite_score}}</span>
+
+<strong>Your options:</strong>
+• Approve → demand enters the pipeline at <span class="token">{{routing.earliest_start}}</span>
+• Defer → demand returns to quarterly planning backlog
+• Decline → demand rejected with rationale sent to submitter
+
+The full Steering Brief (STEER-<span class="token">{{steer.id}}</span>) is attached and covers the ask, portfolio context, cost estimate, and timeline.
+
+<a class="cta">Record your decision in ServiceNow →</a>
+
+<strong>Decision needed by:</strong> <span class="token">{{deadline.leadership_decision}}</span>. A reminder will be sent on day 7. If no decision is received by day 10, the DPC will escalate directly.
+
+<span class="sig">SSB Architecture Pipeline · Demand: <span class="token">{{demand.id}}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /leadership -->
+
+  <!-- ── DELIVERY TEAM ── -->
+  <div class="recipient-group" id="delivery">
+    <div class="group-header">
+      <span class="group-dot" style="background:var(--green)"></span>
+      <h2>Delivery team</h2>
+      <span class="group-count">1 message</span>
+    </div>
+
+    <!-- C54 Enhancement dispatched -->
+    <div class="comm-card" id="C54">
+      <div class="comm-card-header" onclick="toggle('C54')">
+        <span class="comm-id">C54</span>
+        <span class="comm-trigger">Enhancement brief dispatched — ready to deliver</span>
+        <span class="comm-phase-badge p0">Phase 0</span>
+        <span class="comm-channel">Email + SN</span>
+        <span class="comm-chevron">▾</span>
+      </div>
+      <div class="comm-card-body">
+        <div class="channel-row"><span class="channel-tag ch-both">Email + ServiceNow task</span></div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-value"><span class="token">{{delivery_team_lead.email}}</span></span></div>
+          </div>
+          <div class="email-subject">New enhancement ready for delivery — <span class="token">{{enhancement.title}}</span> [<span class="token">{{enhancement.id}}</span>]</div>
+          <div class="email-body"><span class="hi">Hi <span class="token">{{delivery_team_lead.first_name}}</span>,</span>
+
+Enhancement <strong><span class="token">{{enhancement.id}}</span></strong> has been assessed, approved, and budget-confirmed. It's ready for your team to pick up.
+
+<strong>Summary:</strong> <span class="token">{{enhancement.desired_outcome}}</span>
+<strong>Affected systems:</strong> <span class="token">{{enhancement.affected_systems}}</span>
+<strong>Estimated hours:</strong> <span class="token">{{enhancement.estimated_hours}}</span>h (validated against ServiceNow actuals)
+<strong>Requested by date:</strong> <span class="token">{{enhancement.requested_by_date}}</span>
+<strong>Benefit owner:</strong> <span class="token">{{benefit_owner.name}}</span> · <span class="token">{{benefit_owner.email}}</span>
+<strong>Budget confirmed by:</strong> <span class="token">{{budget.confirmed_by}}</span>
+
+The full enhancement brief is attached to ServiceNow task <span class="token">{{enhancement.sn_task_id}}</span>. Please confirm acceptance and estimated start date in ServiceNow.
+
+<a class="cta">Accept in ServiceNow →</a>
+
+<span class="sig">SSB Architecture Pipeline · Enhancement: <span class="token">{{enhancement.id}}</span> · No architecture pipeline required.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /delivery -->
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+function toggle(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  event.target.closest('.sidebar-link').classList.add('active');
+}
+// Auto-open first card in each group
+document.querySelectorAll('.recipient-group').forEach(g => {
+  const first = g.querySelector('.comm-card');
+  if (first) first.classList.add('open');
+});
+</script>
+</body>
+</html>

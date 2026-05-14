@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Walmart In-Cart Scheduling — Solution Approach</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:          #193054;
+  --navy-light:    #1e3a66;
+  --navy-dark:     #0f1f3a;
+  --sky:           #6AB9E6;
+  --sky-light:     #a0d4f0;
+  --gold:          #FFD302;
+  --gold-soft:     #ffe066;
+  --bg:            #FFFFFF;
+  --bg-subtle:     #F5F6F8;
+  --bg-tinted:     #FAFBFC;
+  --text:          #2C3E50;
+  --text-muted:    #6C757D;
+  --border:        #E2E8F0;
+  --border-strong: #CBD5E0;
+  --success:       #27AE60;
+  --warning:       #F39C12;
+  --danger:        #E74C3C;
+  --font-h:        'Playfair Display', Georgia, serif;
+  --font-b:        'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-b);font-size:14px;color:var(--text);background:var(--bg-tinted);line-height:1.6}
+.layout{display:block;min-height:100vh;padding-top:56px}
+.topnav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:var(--navy);display:flex;align-items:center;padding:0 40px;box-shadow:0 2px 12px rgba(0,0,0,0.18)}
+.topnav-brand{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-right:32px;text-decoration:none}
+.topnav-brand-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold);line-height:1}
+.topnav-brand-title{font-family:var(--font-h);font-size:15px;font-weight:700;color:white;line-height:1.15;margin-top:2px}
+.topnav-brand-divider{width:1px;height:28px;background:rgba(255,255,255,0.2);flex-shrink:0}
+.topnav-links{display:flex;align-items:stretch;gap:0;flex:1;list-style:none;height:100%}
+.topnav-item{position:relative;display:flex;align-items:center}
+.topnav-link{display:flex;align-items:center;gap:5px;padding:0 16px;height:56px;font-size:13px;font-weight:500;color:rgba(255,255,255,0.82);text-decoration:none;white-space:nowrap;transition:color 0.15s,background 0.15s;border-bottom:3px solid transparent}
+.topnav-link:hover{color:white;background:rgba(255,255,255,0.07)}
+.topnav-link.has-dropdown::after{content:'▾';font-size:10px;opacity:0.6;margin-left:2px}
+.topnav-item:hover .topnav-link{border-bottom-color:var(--gold);color:white}
+.topnav-dropdown{display:none;position:absolute;top:100%;left:0;min-width:220px;background:var(--navy-dark);border:1px solid rgba(255,255,255,0.1);border-top:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,0.25);padding:6px 0;z-index:200}
+.topnav-item:hover .topnav-dropdown{display:block}
+.topnav-dropdown a{display:block;padding:9px 18px;font-size:13px;color:rgba(255,255,255,0.78);text-decoration:none;transition:background 0.12s,color 0.12s;white-space:nowrap}
+.topnav-dropdown a:hover{background:rgba(255,255,255,0.08);color:white}
+.topnav-dropdown-divider{height:1px;background:rgba(255,255,255,0.08);margin:4px 0}
+.topnav-meta{margin-left:auto;flex-shrink:0;font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:0.06em}
+.topnav-meta strong{color:rgba(255,255,255,0.7);font-weight:600}
+.main .content{max-width:1160px;margin:0 auto;padding:40px 48px 80px}
+.content-section{background:white;border-radius:12px;padding:40px 44px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.02)}
+.content-section:target{scroll-margin-top:72px}
+h1{font-family:var(--font-h);font-size:46px;font-weight:700;line-height:1.05}
+h2{font-family:var(--font-h);font-size:28px;font-weight:700;color:var(--navy);margin-bottom:8px}
+h3{font-size:17px;font-weight:600;color:var(--navy);margin-bottom:10px;margin-top:28px}
+h4{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px}
+p{margin-bottom:12px;line-height:1.65}
+ul,ol{padding-left:22px;margin-bottom:14px}
+li{margin-bottom:5px;line-height:1.55}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--sky);font-weight:600;margin-bottom:8px}
+.lede{font-size:17px;color:var(--text);line-height:1.6;max-width:760px;margin-bottom:16px}
+.lede strong{color:var(--navy);font-weight:700}
+.divider{width:56px;height:3px;background:var(--gold);margin:14px 0 22px;border-radius:2px}
+.cover{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:white}
+.cover h1{font-family:var(--font-h);font-size:46px;font-weight:700;line-height:1.05}
+.cover .lede{color:rgba(255,255,255,0.88);margin-top:20px}
+.cover .lede strong{color:var(--gold-soft)}
+.cover-meta{display:flex;gap:40px;margin-top:28px;font-size:12px;color:rgba(255,255,255,0.65);flex-wrap:wrap}
+.cover-meta span{display:block}
+.cover-meta strong{display:block;color:white;font-weight:600;font-size:14px;margin-top:2px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.stat-card{background:var(--bg-subtle);border-radius:10px;padding:24px}
+.stat-card.warn{border-left:4px solid var(--warning)}
+.stat-card.navy{border-left:4px solid var(--navy)}
+.stat-card.danger{border-left:4px solid var(--danger)}
+.stat-card.success{border-left:4px solid var(--success)}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700}
+.stat-value{font-family:var(--font-h);font-size:38px;font-weight:700;line-height:1;margin:10px 0 6px}
+.stat-value.warn{color:var(--warning)}
+.stat-value.navy{color:var(--navy)}
+.stat-value.danger{color:var(--danger)}
+.stat-value.success{color:var(--success)}
+.stat-detail{font-size:13px;color:var(--text-muted);line-height:1.5}
+.stat-callout{background:#FFFCEB;border-left:3px solid var(--gold);padding:18px 22px;border-radius:0 6px 6px 0;margin-top:24px;font-size:15px;line-height:1.55}
+.decisions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.decision-card{background:var(--navy);color:white;border-radius:10px;padding:22px}
+.decision-card h4{color:var(--gold-soft);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.decision-card p{font-size:13.5px;line-height:1.55;color:rgba(255,255,255,0.9);margin:0}
+.cost-callout{display:grid;grid-template-columns:1fr 1fr;gap:24px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:white;padding:32px;border-radius:10px;margin-top:32px}
+.cost-label{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;opacity:0.7}
+.cost-value{font-family:var(--font-h);font-size:44px;font-weight:700;line-height:1;margin:8px 0}
+.cost-detail{font-size:14px;opacity:0.85}
+.cost-card.accent{border-left:3px solid var(--gold);padding-left:24px}
+.cost-card.accent .cost-value{color:var(--gold-soft)}
+.gap-list{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.gap-item{background:#FDEDEC;border-left:4px solid var(--danger);border-radius:6px;padding:16px 20px}
+.gap-name{font-weight:600;color:var(--navy);margin-bottom:4px;font-size:15px}
+.gap-note{font-size:13px;color:var(--text-muted);line-height:1.5}
+.tools-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:24px}
+.tools-table th{text-align:left;padding:10px 12px;background:var(--navy);color:white;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px}
+.tools-table th:first-child{border-top-left-radius:6px}
+.tools-table th:last-child{border-top-right-radius:6px}
+.tools-table td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.tools-table tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+.badge-ok{background:#E8F8F0;color:var(--success)}
+.badge-partial{background:#FFF8E1;color:#B7791F}
+.badge-gap{background:#FDEDEC;color:var(--danger)}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;white-space:nowrap}
+.status-active{background:var(--success);color:white}
+.status-proposed{background:var(--sky);color:white}
+.status-inflight{background:var(--warning);color:white}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:20px}
+.component-card{background:var(--bg-subtle);border:1px solid var(--border);border-top:3px solid var(--sky);border-radius:8px;padding:20px}
+.component-card h4{color:var(--navy);font-size:14px;margin-bottom:8px}
+.component-card .tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--sky);margin-bottom:10px}
+.component-card p{font-size:13px;color:var(--text-muted);margin:0;line-height:1.5}
+.ardoq-placeholder{background:linear-gradient(135deg,#e8f4fd 0%,#d4ecf7 100%);border:2px dashed var(--sky);border-radius:10px;padding:40px;text-align:center;margin-top:20px}
+.ardoq-placeholder .icon{font-size:32px;margin-bottom:12px}
+.ardoq-placeholder h4{color:var(--navy);font-size:16px;margin-bottom:8px}
+.ardoq-placeholder p{color:var(--text-muted);font-size:13px;margin:0 0 16px}
+.ardoq-placeholder a{display:inline-block;background:var(--navy);color:white;padding:10px 22px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:0.5px}
+.ardoq-placeholder a:hover{background:var(--navy-light)}
+.mermaid-placeholder{background:#f8f9ff;border:2px dashed #a0aec0;border-radius:10px;padding:32px;margin-top:20px}
+.mermaid-placeholder pre{font-family:monospace;font-size:12px;color:#4a5568;background:#edf2f7;padding:16px;border-radius:6px;overflow-x:auto;line-height:1.6;margin-top:12px}
+.igrafx-placeholder{background:linear-gradient(135deg,#fff8e1 0%,#ffeaa7 20%,#fff8e1 100%);border:2px dashed var(--gold);border-radius:10px;padding:40px;text-align:center;margin-top:20px}
+.igrafx-placeholder h4{color:var(--navy);font-size:16px;margin-bottom:8px}
+.igrafx-placeholder p{color:var(--text-muted);font-size:13px;margin:0}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:6px}
+.info-row{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-key{font-size:13px;font-weight:600;color:var(--navy);min-width:200px;flex-shrink:0}
+.info-val{font-size:13px;color:var(--text)}
+.risk-row{display:grid;grid-template-columns:3fr 1fr 1fr 3fr;gap:12px;padding:12px;border-bottom:1px solid var(--border);align-items:start}
+.risk-row:last-child{border-bottom:none}
+.risk-row.header{background:var(--navy);color:white;border-radius:6px 6px 0 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:10px 12px}
+.risk-high{color:var(--danger);font-weight:700}
+.risk-med{color:var(--warning);font-weight:700}
+.risk-low{color:var(--success);font-weight:700}
+.timeline-row{display:grid;grid-template-columns:120px 1fr 100px 120px;gap:12px;padding:12px;border-bottom:1px solid var(--border);align-items:start;font-size:13px}
+.timeline-row.header{background:var(--navy);color:white;border-radius:6px 6px 0 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:10px 12px}
+.phase-pill{display:inline-block;padding:3px 12px;border-radius:12px;font-size:11px;font-weight:700;text-transform:uppercase}
+.phase-1{background:#e8f4fd;color:#1a5276}
+.phase-2{background:#e8f8f0;color:#1a6e3e}
+.phase-3{background:#fef3e2;color:#7d4e00}
+.appendix-section{background:var(--bg-subtle);border:1px dashed var(--border-strong)}
+.doc-footer{text-align:center;padding:32px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border)}
+@media(max-width:960px){
+  .topnav{padding:0 20px}
+  .topnav-meta{display:none}
+  .topnav-link{padding:0 10px;font-size:12px}
+  .main .content{padding:28px 20px}
+  .content-section{padding:24px;border-radius:8px}
+  .stat-row,.decisions-grid,.cost-callout,.two-col,.three-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="topnav">
+  <a href="#cover" class="topnav-brand">
+    <div>
+      <div class="topnav-brand-eyebrow">SSB · DMND0003557</div>
+      <div class="topnav-brand-title">Walmart In-Cart Scheduling</div>
+    </div>
+  </a>
+  <div class="topnav-brand-divider"></div>
+  <ul class="topnav-links">
+    <li class="topnav-item"><a href="#context" class="topnav-link has-dropdown">Business</a>
+      <div class="topnav-dropdown">
+        <a href="#context">Business Context</a>
+        <a href="#problem">Problem Statement</a>
+        <a href="#benefits">Benefits &amp; Alignment</a>
+        <a href="#objectives">Objectives &amp; CSFs</a>
+        <div class="topnav-dropdown-divider"></div>
+        <a href="#capabilities">Capability Impact</a>
+        <a href="#stakeholders">Stakeholders</a>
+        <a href="#scope">Out of Scope</a>
+      </div>
+    </li>
+    <li class="topnav-item"><a href="#solution" class="topnav-link has-dropdown">Solution</a>
+      <div class="topnav-dropdown">
+        <a href="#solution">Solution Overview</a>
+        <a href="#business-view">Business View (Ardoq)</a>
+        <a href="#technical-view">Technical View (Ardoq)</a>
+        <a href="#process-flow">Process Flow (iGrafx)</a>
+        <a href="#components">Component Descriptions</a>
+        <a href="#impacts">Component Impacts</a>
+      </div>
+    </li>
+    <li class="topnav-item"><a href="#decisions" class="topnav-link has-dropdown">Governance</a>
+      <div class="topnav-dropdown">
+        <a href="#decisions">Solution Decisions</a>
+        <a href="#assumptions">Key Assumptions</a>
+        <a href="#dependencies">Dependencies</a>
+        <a href="#risks">Risks</a>
+      </div>
+    </li>
+    <li class="topnav-item"><a href="#estimate" class="topnav-link">Estimate</a></li>
+    <li class="topnav-item"><a href="#appendix" class="topnav-link">Appendix</a></li>
+  </ul>
+  <div class="topnav-meta">May 2026 &nbsp;·&nbsp; <strong>v1</strong> &nbsp;·&nbsp; Internal</div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+<!-- COVER -->
+<section class="content-section cover" id="cover">
+  <div class="eyebrow" style="color:var(--gold-soft)">SSB · DMND0003557 · Solution Approach</div>
+  <h1>Walmart In-Cart Scheduling</h1>
+  <div class="divider"></div>
+  <p class="lede">Enable <strong>Walmart in-cart delivery window selection</strong> for large-item home delivery by integrating SSB's order management systems with RXO logistics — meeting Walmart's SDAS programme requirements and targeting a <strong>28% increase in Walmart channel sales</strong> by end of 2026.</p>
+  <div class="cover-meta">
+    <div><span>Date</span><strong>May 2026</strong></div>
+    <div><span>Version</span><strong>v1</strong></div>
+    <div><span>Demand ID</span><strong>DMND0003557</strong></div>
+    <div><span>Phase</span><strong>Phase 1 of 1</strong></div>
+    <div><span>Status</span><strong>Solution Approach</strong></div>
+  </div>
+</section>
+
+<!-- BUSINESS CONTEXT -->
+<section class="content-section" id="context">
+  <div class="eyebrow">Business · Context</div>
+  <h2>Business Context</h2>
+  <div class="divider"></div>
+  <p class="lede">Walmart is expanding its SDAS (Supplier Delivered And Scheduled) programme to enable customers to select delivery windows for large-item home delivery at checkout. SSB must integrate with RXO, Walmart's third-party logistics provider, to participate in this programme.</p>
+  <div class="stat-row">
+    <div class="stat-card warn">
+      <div class="stat-label">Walmart sales growth target</div>
+      <div class="stat-value warn">28%</div>
+      <div class="stat-detail">Targeted increase in Walmart channel revenue by end of 2026 through SDAS participation</div>
+    </div>
+    <div class="stat-card navy">
+      <div class="stat-label">Integration systems</div>
+      <div class="stat-value navy">3</div>
+      <div class="stat-detail">Walmart Marketplace · RXO logistics · SSB OMS (MuleSoft + OHM)</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">Programme</div>
+      <div class="stat-value success" style="font-size:28px;margin-top:14px">SDAS</div>
+      <div class="stat-detail">Supplier Delivered And Scheduled — Walmart's home delivery scheduling standard</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM STATEMENT -->
+<section class="content-section" id="problem">
+  <div class="eyebrow">Business · Problem</div>
+  <h2>Problem Statement</h2>
+  <div class="divider"></div>
+  <p class="lede">Walmart is launching in-cart scheduling for home delivery of large items, enabling customers to select preferred delivery windows during checkout. <strong>To support this, SSB must integrate with RXO to enable scheduling, tracking, and delivery</strong> while meeting Walmart's SDAS programme requirements.</p>
+  <h3>Key challenges</h3>
+  <div class="gap-list">
+    <div class="gap-item">
+      <div class="gap-name">⚠ End-to-end integration complexity</div>
+      <div class="gap-note">Three systems must coordinate seamlessly: Walmart Marketplace, RXO logistics platform, and SSB's order management stack (MuleSoft + OHM). Any gap in the flow breaks the customer's delivery window promise.</div>
+    </div>
+    <div class="gap-item">
+      <div class="gap-name">⚠ Delayed tracking number pattern</div>
+      <div class="gap-note">RXO tracking numbers are not available at order placement — they are available 1–2 hours post-order. SSB must ingest and process orders without an immediate tracking number, then retrieve and propagate it asynchronously.</div>
+    </div>
+    <div class="gap-item">
+      <div class="gap-name">⚠ MLMQ (multi-line, multi-quantity) support</div>
+      <div class="gap-note">MLMQ requirements are still being clarified with Walmart. SSB must evaluate whether the current API supports multi-line / multi-quantity orders or requires an upgrade to participate fully in SDAS.</div>
+    </div>
+    <div class="gap-item">
+      <div class="gap-name">⚠ Barcode label alignment</div>
+      <div class="gap-note">RXO requires unique barcodes on each shipment. Existing SSB plant equipment must be confirmed capable of printing and applying RXO-compliant barcodes without capital investment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS & ALIGNMENT -->
+<section class="content-section" id="benefits">
+  <div class="eyebrow">Business · Strategic Alignment</div>
+  <h2>Benefits &amp; Strategic Alignment</h2>
+  <div class="divider"></div>
+  <div class="decisions-grid">
+    <div class="decision-card">
+      <h4>Enhanced Customer Experience</h4>
+      <p>Customers select convenient delivery windows at checkout, improving satisfaction and materially reducing missed deliveries and associated customer service contacts.</p>
+    </div>
+    <div class="decision-card">
+      <h4>Walmart Partnership Growth</h4>
+      <p>Supports Walmart SDAS programme requirements, strengthening the strategic partnership and expanding marketplace presence. Goal: 28% increase in Walmart sales by end of 2026.</p>
+    </div>
+    <div class="decision-card">
+      <h4>Operational Efficiency</h4>
+      <p>Leverages RXO's last-mile capabilities and existing SSB plant infrastructure. No capital expenditure required on plant equipment for Phase 1.</p>
+    </div>
+  </div>
+  <div class="stat-callout" style="margin-top:28px">
+    <strong style="color:var(--navy)">Strategic alignment:</strong> This initiative directly supports SSB's Omnichannel growth focus area and the Walmart channel partnership priority. Aligns with the Q3 2024 SSB Town Hall strategic plan — ecommerce marketplace expansion.
+  </div>
+</section>
+
+<!-- OBJECTIVES & CSFS -->
+<section class="content-section" id="objectives">
+  <div class="eyebrow">Business · Objectives</div>
+  <h2>Objectives &amp; Critical Success Factors</h2>
+  <div class="divider"></div>
+  <div class="two-col">
+    <div>
+      <h3>Objectives</h3>
+      <ul>
+        <li>Enable Walmart customers to select delivery windows for SSB large-item orders at checkout</li>
+        <li>Integrate SSB order management with RXO logistics platform for scheduling and tracking</li>
+        <li>Meet all Walmart SDAS compliance requirements for Phase 1 launch</li>
+        <li>Support delayed tracking number retrieval without breaking the order flow</li>
+        <li>Enable MLMQ (multi-line, multi-quantity) order processing once requirements are confirmed</li>
+        <li>Maintain existing Walmart integrations without regression</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Critical success factors</h3>
+      <ul>
+        <li>End-to-end order flow with no gaps — from Walmart checkout to RXO delivery confirmation</li>
+        <li>Tracking number available and propagated to Walmart within agreed SLA</li>
+        <li>SDAS programme validation acceptance from Walmart before go-live</li>
+        <li>Barcode generation and printing capability confirmed at SSB plants</li>
+        <li>ProTracker visibility integration operational for RXO 214 status messages</li>
+        <li>Zero regression on existing Walmart order flows</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITY IMPACT -->
+<section class="content-section" id="capabilities">
+  <div class="eyebrow">Business · Capabilities</div>
+  <h2>Business Capability Impact</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr>
+      <th>Capability</th><th>Current state</th><th>Change</th><th>Impact</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><strong>Order Ingestion</strong></td><td>Synchronous — tracking number required at ingest</td><td><span class="badge badge-partial">Modified</span></td><td>Add async tracking number retrieval pattern; orders processed without immediate tracking</td></tr>
+      <tr><td><strong>Carrier Integration</strong></td><td>Existing carriers via EDI</td><td><span class="badge badge-partial">Extended</span></td><td>Add RXO as new carrier; ingest RXO 214 EDI status messages; map to SSB status model</td></tr>
+      <tr><td><strong>Delivery Scheduling</strong></td><td>No customer-facing scheduling</td><td><span class="badge badge-gap">New</span></td><td>Enable delivery window data to flow from Walmart checkout through RXO to SSB OMS</td></tr>
+      <tr><td><strong>Barcode &amp; Labelling</strong></td><td>Standard SSB labels</td><td><span class="badge badge-partial">Extended</span></td><td>Add RXO-compliant unique barcode generation; confirm plant printing capability</td></tr>
+      <tr><td><strong>Order Visibility (ProTracker)</strong></td><td>Existing carrier statuses</td><td><span class="badge badge-partial">Extended</span></td><td>Ingest and display RXO tracking events; maintain SLA monitoring</td></tr>
+      <tr><td><strong>MLMQ Support</strong></td><td>Single-line orders</td><td><span class="badge badge-gap">New (Phase 2 TBC)</span></td><td>Multi-line, multi-quantity order support — requirements still being clarified with Walmart</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- STAKEHOLDERS -->
+<section class="content-section" id="stakeholders">
+  <div class="eyebrow">Business · Stakeholders</div>
+  <h2>Key Stakeholders</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr><th>Name / Role</th><th>Organisation</th><th>Involvement</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Walmart Marketplace Team</strong></td><td>Walmart</td><td><span class="status-badge status-active">Accountable</span></td><td>SDAS programme requirements, validation, and go-live approval</td></tr>
+      <tr><td><strong>RXO Integration Team</strong></td><td>RXO</td><td><span class="status-badge status-active">Accountable</span></td><td>Barcode generation, 214 status messages, in-cart scheduling API</td></tr>
+      <tr><td><strong>SSB eCommerce / Sales</strong></td><td>SSB</td><td><span class="status-badge status-active">Accountable</span></td><td>Business owner; 28% Walmart growth target ownership</td></tr>
+      <tr><td><strong>SSB IT — MuleSoft / Integration</strong></td><td>SSB IT</td><td><span class="status-badge status-inflight">Responsible</span></td><td>MuleSoft integration layer; order ingestion changes</td></tr>
+      <tr><td><strong>SSB IT — OHM / Order Management</strong></td><td>SSB IT</td><td><span class="status-badge status-inflight">Responsible</span></td><td>OHM order processing; MLMQ assessment</td></tr>
+      <tr><td><strong>SSB Operations / Plants</strong></td><td>SSB</td><td><span class="status-badge status-proposed">Consulted</span></td><td>Barcode printing confirmation; plant operational readiness</td></tr>
+      <tr><td><strong>SSB ProTracker Team</strong></td><td>SSB IT</td><td><span class="status-badge status-proposed">Consulted</span></td><td>ProTracker visibility integration for RXO tracking events</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- OUT OF SCOPE -->
+<section class="content-section" id="scope">
+  <div class="eyebrow">Business · Scope</div>
+  <h2>Out of Scope — Phase 1</h2>
+  <div class="divider"></div>
+  <p class="lede">The following items are explicitly excluded from Phase 1 to maintain focus and deliver the core scheduling capability:</p>
+  <div class="two-col">
+    <div>
+      <h3>Technology exclusions</h3>
+      <ul>
+        <li>New hardware installations or plant equipment purchases for barcode printing (existing equipment used)</li>
+        <li>Direct integration with marketplace partners beyond Walmart</li>
+        <li>Customer-facing mobile app or push notification enhancements</li>
+        <li>Automated rescheduling or delivery modification post-checkout</li>
+        <li>Advanced analytics or reporting dashboards (baseline reporting only)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Business exclusions</h3>
+      <ul>
+        <li>Full MLMQ API upgrade (assessment only in Phase 1; implementation deferred pending Walmart requirements clarity)</li>
+        <li>Returns API changes (unless Walmart confirms SDAS requirement)</li>
+        <li>Refund API changes (unless required by SDAS)</li>
+        <li>Additional carrier integrations beyond RXO</li>
+        <li>White-glove or in-home delivery service scheduling</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION OVERVIEW -->
+<section class="content-section" id="solution">
+  <div class="eyebrow">Solution · Overview</div>
+  <h2>Solution Overview</h2>
+  <div class="divider"></div>
+  <p class="lede">The solution integrates three key systems to enable Walmart end-to-end in-cart scheduling. <strong>MuleSoft acts as the integration backbone</strong>, coordinating between Walmart Marketplace, RXO logistics, and SSB's OHM order management system.</p>
+  <div class="three-col">
+    <div class="component-card">
+      <div class="tag">System 1</div>
+      <h4>Walmart Marketplace</h4>
+      <p>Customer selects delivery window at checkout. Order details transmitted to SSB with scheduling preferences via existing Walmart EDI/API channel.</p>
+    </div>
+    <div class="component-card">
+      <div class="tag">System 2 — Integration Hub</div>
+      <h4>SSB MuleSoft + OHM</h4>
+      <p>Ingest orders without immediate tracking numbers (delayed retrieval pattern). Process orders through OHM. Retrieve and propagate RXO tracking numbers asynchronously within 2-hour SLA.</p>
+    </div>
+    <div class="component-card">
+      <div class="tag">System 3</div>
+      <h4>RXO Logistics Platform</h4>
+      <p>Receives scheduled delivery orders from SSB. Generates tracking numbers and barcodes. Transmits 214 EDI status messages for delivery event tracking back to SSB and ProTracker.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:32px">Technical requirements in scope</h3>
+  <div class="two-col">
+    <div>
+      <h4>Order &amp; integration</h4>
+      <ul>
+        <li>End-to-end order flow without gaps</li>
+        <li>Delayed tracking number support (async retrieval)</li>
+        <li>Maintain all existing integrations — no regression</li>
+        <li>Support MLMQ components: ship, cancel, returns, refunds (assessment phase)</li>
+      </ul>
+      <h4 style="margin-top:16px">Tracking &amp; delivery status</h4>
+      <ul>
+        <li>Ingest Walmart/RXO 214 messages</li>
+        <li>Map to SSB status model</li>
+        <li>ProTracker visibility integration</li>
+        <li>SLA monitoring &amp; failure handling</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Labelling &amp; operations</h4>
+      <ul>
+        <li>Apply RXO unique barcode requirements</li>
+        <li>Confirm SSB plant printing capability</li>
+        <li>No new hardware purchases in Phase 1</li>
+      </ul>
+      <h4 style="margin-top:16px">Compliance &amp; API (MLMQ/SDAS)</h4>
+      <ul>
+        <li>Evaluate MLMQ API upgrade requirements</li>
+        <li>Multi-line/multi-quantity order support assessment</li>
+        <li>Returns API if SDAS required</li>
+        <li>Issue Refund API if required</li>
+      </ul>
+      <h4 style="margin-top:16px">Data &amp; reporting</h4>
+      <ul>
+        <li>Reconciliation across all three systems</li>
+        <li>Audit trail for SLA and discrepancy tracking</li>
+        <li>Walmart escalation reporting (baseline)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- BUSINESS VIEW — ARDOQ -->
+<section class="content-section" id="business-view">
+  <div class="eyebrow">Solution · Architecture</div>
+  <h2>Solution Context — Business View</h2>
+  <div class="divider"></div>
+  <p class="lede">The business view shows how SSB's fulfilment capability connects to the Walmart SDAS programme and RXO logistics. The integration enables customers to schedule home delivery at checkout while SSB's operations fulfil against the scheduling commitment.</p>
+  <div class="ardoq-placeholder">
+    <div class="icon">🏗</div>
+    <h4>Ardoq — Business Architecture View</h4>
+    <p>The live business capability and component map is maintained in Ardoq. Click below to open the presentation for this initiative.</p>
+    <a href="https://sertasimmons.us.ardoq.com/presentation/sertasimmons/4918876c9f18b1af796e4d38" target="_blank">Open in Ardoq →</a>
+  </div>
+  <h3>Business component summary</h3>
+  <table class="tools-table" style="margin-top:16px">
+    <thead><tr><th>Business Component</th><th>Owner</th><th>Role in Solution</th><th>Change Level</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Walmart Channel Management</strong></td><td>eCommerce / Sales</td><td>Programme sponsor; SDAS compliance accountability</td><td><span class="badge badge-ok">Unchanged</span></td></tr>
+      <tr><td><strong>Order Management</strong></td><td>OHM / IT</td><td>Core order processing; modified for delayed tracking pattern</td><td><span class="badge badge-partial">Modified</span></td></tr>
+      <tr><td><strong>Carrier &amp; Logistics</strong></td><td>Operations / IT</td><td>New RXO carrier lane added; 214 EDI integration</td><td><span class="badge badge-gap">New Integration</span></td></tr>
+      <tr><td><strong>Plant Operations</strong></td><td>Manufacturing</td><td>Barcode printing for RXO shipments</td><td><span class="badge badge-partial">Minor Config</span></td></tr>
+      <tr><td><strong>Delivery Visibility</strong></td><td>IT / ProTracker</td><td>RXO tracking events surfaced to customers and ops</td><td><span class="badge badge-partial">Extended</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- TECHNICAL VIEW — ARDOQ -->
+<section class="content-section" id="technical-view">
+  <div class="eyebrow">Solution · Architecture</div>
+  <h2>Solution Context — Technical View</h2>
+  <div class="divider"></div>
+  <p class="lede">The technical view shows the system integrations, data flows, and API interactions that enable in-cart scheduling. MuleSoft is the integration backbone — all system-to-system communication flows through the SSB integration layer.</p>
+  <div class="ardoq-placeholder">
+    <div class="icon">⚙️</div>
+    <h4>Ardoq — Technical Architecture View</h4>
+    <p>The full technical component diagram, integration map, and application portfolio view for this initiative are maintained in Ardoq.</p>
+    <a href="https://sertasimmons.us.ardoq.com/presentation/sertasimmons/4918876c9f18b1af796e4d38" target="_blank">Open Technical View in Ardoq →</a>
+  </div>
+  <h3>System integration map</h3>
+  <table class="tools-table" style="margin-top:16px">
+    <thead><tr><th>From</th><th>To</th><th>Protocol</th><th>Data / Event</th><th>Direction</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Walmart</strong></td><td>MuleSoft</td><td>EDI / API</td><td>Order + delivery window preference</td><td>Inbound</td></tr>
+      <tr><td><strong>MuleSoft</strong></td><td>OHM</td><td>Internal API</td><td>Order record (without tracking number)</td><td>Inbound</td></tr>
+      <tr><td><strong>MuleSoft</strong></td><td>RXO</td><td>API</td><td>Scheduled delivery order + barcode request</td><td>Outbound</td></tr>
+      <tr><td><strong>RXO</strong></td><td>MuleSoft</td><td>EDI 214</td><td>Tracking number + delivery status events</td><td>Inbound</td></tr>
+      <tr><td><strong>MuleSoft</strong></td><td>OHM</td><td>Internal API</td><td>Tracking number update (async, 0–2hr)</td><td>Update</td></tr>
+      <tr><td><strong>OHM</strong></td><td>ProTracker</td><td>Internal</td><td>RXO delivery status events</td><td>Outbound</td></tr>
+      <tr><td><strong>OHM / MuleSoft</strong></td><td>Walmart</td><td>EDI / API</td><td>Tracking confirmation, SLA status</td><td>Outbound</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- PROCESS FLOW -->
+<section class="content-section" id="process-flow">
+  <div class="eyebrow">Solution · Process</div>
+  <h2>Future State Process Flow</h2>
+  <div class="divider"></div>
+  <p class="lede">The end-to-end process from customer delivery window selection through to SSB fulfilment and RXO delivery confirmation. The <strong>delayed tracking number pattern</strong> is the key new design element in this flow.</p>
+
+  <div class="igrafx-placeholder">
+    <h4>iGrafx — Definitive Process Model</h4>
+    <p>The authoritative process model for this flow is maintained in iGrafx. The Mermaid diagram below is a working reference for review and documentation purposes.</p>
+  </div>
+
+  <div class="mermaid-placeholder">
+    <h4 style="color:var(--navy);font-size:14px;margin-bottom:8px">Mermaid reference diagram — In-Cart Scheduling Order Flow</h4>
+    <pre>sequenceDiagram
+    participant C as Customer
+    participant WM as Walmart Marketplace
+    participant MUL as MuleSoft (SSB)
+    participant OHM as OHM Order Mgmt
+    participant RXO as RXO Logistics
+    participant PT as ProTracker
+
+    C->>WM: Select delivery window at checkout
+    WM->>MUL: Transmit order + scheduling preference (EDI/API)
+    MUL->>OHM: Ingest order (no tracking number yet)
+    OHM-->>MUL: Order confirmed
+    MUL->>RXO: Send scheduled delivery order
+    RXO-->>MUL: Acknowledge (tracking number pending)
+    Note over MUL,RXO: Async window: 0–2 hours
+    RXO->>MUL: Transmit tracking number + barcode
+    MUL->>OHM: Update order with tracking number
+    RXO->>MUL: 214 EDI status messages (en-route, delivered)
+    MUL->>OHM: Update delivery status
+    OHM->>PT: Propagate RXO events to ProTracker
+    OHM->>WM: Confirm tracking + SLA compliance</pre>
+  </div>
+</section>
+
+<!-- COMPONENT DESCRIPTIONS -->
+<section class="content-section" id="components">
+  <div class="eyebrow">Solution · Components</div>
+  <h2>Solution Component Descriptions</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr><th>Component</th><th>System</th><th>Description</th><th>Change Type</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Delayed Order Ingest</strong></td>
+        <td>MuleSoft</td>
+        <td>New ingest pattern that accepts Walmart orders without requiring an immediate tracking number. Stores order in a pending-tracking state and triggers an async retrieval job against RXO.</td>
+        <td><span class="badge badge-gap">New Pattern</span></td>
+      </tr>
+      <tr>
+        <td><strong>RXO Carrier Connector</strong></td>
+        <td>MuleSoft</td>
+        <td>New outbound connector from MuleSoft to RXO API. Transmits scheduled delivery orders, receives tracking numbers, and processes 214 EDI status messages from RXO.</td>
+        <td><span class="badge badge-gap">New Integration</span></td>
+      </tr>
+      <tr>
+        <td><strong>OHM Order Processing Update</strong></td>
+        <td>OHM</td>
+        <td>Modifications to OHM to support the delayed-tracking ingest pattern. Accept order records in a pending-tracking state; update with tracking number when received from MuleSoft async job.</td>
+        <td><span class="badge badge-partial">Modified</span></td>
+      </tr>
+      <tr>
+        <td><strong>Barcode Generation</strong></td>
+        <td>MuleSoft / OHM</td>
+        <td>Generate RXO-compliant unique barcodes per shipment. Confirm existing SSB plant printers support RXO barcode format — no new hardware in Phase 1.</td>
+        <td><span class="badge badge-partial">Config / Minor Dev</span></td>
+      </tr>
+      <tr>
+        <td><strong>ProTracker RXO Events</strong></td>
+        <td>ProTracker</td>
+        <td>Extend ProTracker to ingest and display RXO 214 delivery status events. Maintain SLA monitoring and failure alerting for the RXO carrier lane.</td>
+        <td><span class="badge badge-partial">Extended</span></td>
+      </tr>
+      <tr>
+        <td><strong>MLMQ Assessment</strong></td>
+        <td>OHM / MuleSoft</td>
+        <td>Evaluate current API capability for multi-line, multi-quantity order support per Walmart SDAS requirements. Produces a recommendation and gap analysis — implementation deferred pending Walmart clarity.</td>
+        <td><span class="badge badge-ok">Assessment Only</span></td>
+      </tr>
+      <tr>
+        <td><strong>Reconciliation &amp; Audit</strong></td>
+        <td>OHM / Reporting</td>
+        <td>Baseline reconciliation across Walmart, MuleSoft, and RXO to identify SLA discrepancies. Audit trail for Walmart escalation reporting.</td>
+        <td><span class="badge badge-gap">New</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- COMPONENT IMPACTS -->
+<section class="content-section" id="impacts">
+  <div class="eyebrow">Solution · Impacts</div>
+  <h2>Solution Component Impacts</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr><th>System / Team</th><th>Impact</th><th>Level</th><th>Action required</th></tr></thead>
+    <tbody>
+      <tr><td><strong>MuleSoft (SSB IT)</strong></td><td>New RXO connector; delayed ingest pattern; 214 EDI ingest</td><td><span class="badge badge-gap">High</span></td><td>Development, testing, and capacity planning for RXO integration lane</td></tr>
+      <tr><td><strong>OHM (SSB IT)</strong></td><td>Pending-tracking state; async tracking number update</td><td><span class="badge badge-partial">Medium</span></td><td>OHM schema and processing logic changes; MLMQ assessment</td></tr>
+      <tr><td><strong>RXO</strong></td><td>New SSB connection; barcode standard confirmation; 214 transmission</td><td><span class="badge badge-gap">High</span></td><td>RXO to confirm API readiness, barcode spec, and 214 message format</td></tr>
+      <tr><td><strong>ProTracker (SSB IT)</strong></td><td>New RXO carrier lane events; SLA monitoring</td><td><span class="badge badge-partial">Medium</span></td><td>ProTracker integration extension; alerting configuration</td></tr>
+      <tr><td><strong>SSB Plant Operations</strong></td><td>RXO barcode printing on existing equipment</td><td><span class="badge badge-ok">Low</span></td><td>Confirm printer compatibility with RXO barcode format; no new hardware</td></tr>
+      <tr><td><strong>Walmart</strong></td><td>SDAS validation and go-live approval</td><td><span class="badge badge-partial">Medium</span></td><td>SDAS validation acceptance; MLMQ requirements clarification</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SOLUTION DECISIONS -->
+<section class="content-section" id="decisions">
+  <div class="eyebrow">Governance · Decisions</div>
+  <h2>Solution Decisions</h2>
+  <div class="divider"></div>
+  <div class="decisions-grid">
+    <div class="decision-card">
+      <h4>Async Tracking Pattern</h4>
+      <p>Orders ingested without an immediate tracking number. MuleSoft async job retrieves tracking from RXO within 2 hours. OHM updated post-retrieval. This avoids blocking order processing on RXO readiness.</p>
+    </div>
+    <div class="decision-card">
+      <h4>MuleSoft as Integration Backbone</h4>
+      <p>All RXO communication flows through MuleSoft's existing integration layer. No direct system-to-system connections. Provides a single point for monitoring, retry logic, and SLA enforcement.</p>
+    </div>
+    <div class="decision-card">
+      <h4>No New Plant Hardware (Phase 1)</h4>
+      <p>Existing SSB plant printers will be used for RXO barcode generation. Capital expenditure for new hardware is deferred. A compatibility confirmation is required before go-live.</p>
+    </div>
+    <div class="decision-card">
+      <h4>EDI 214 for Status Messages</h4>
+      <p>RXO status updates (en-route, delivered, exceptions) transmitted via EDI 214 — consistent with SSB's existing carrier integration pattern. Reduces new protocol surface area in Phase 1.</p>
+    </div>
+    <div class="decision-card">
+      <h4>MLMQ Assessment, Not Implementation</h4>
+      <p>Phase 1 will assess and document MLMQ API capability. Implementation is deferred until Walmart requirements for multi-line/multi-quantity SDAS orders are confirmed.</p>
+    </div>
+    <div class="decision-card">
+      <h4>Baseline Reporting Only</h4>
+      <p>Advanced analytics dashboards are out of scope for Phase 1. Reconciliation and audit trail are in scope. Full reporting and analytics capability deferred to a follow-on initiative.</p>
+    </div>
+  </div>
+</section>
+
+<!-- KEY ASSUMPTIONS -->
+<section class="content-section" id="assumptions">
+  <div class="eyebrow">Governance · Assumptions</div>
+  <h2>Key Assumptions</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr><th>#</th><th>Assumption</th><th>Owner</th><th>Risk if wrong</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>RXO tracking numbers will be available within 1–2 hours of order placement</td><td>RXO</td><td>Order processing delays; Walmart SLA breach; async pattern must be redesigned</td></tr>
+      <tr><td>A2</td><td>Existing SSB EDI channels can support RXO barcode data transmission without new API connections in Phase 1</td><td>SSB IT</td><td>New API connection required; scope and timeline increase</td></tr>
+      <tr><td>A3</td><td>Current SSB plant equipment can print and apply RXO-compliant barcodes without capital purchase</td><td>SSB Operations</td><td>Capital expenditure required; plant readiness delays go-live</td></tr>
+      <tr><td>A4</td><td>MuleSoft integration layer has sufficient capacity for the additional RXO data volume</td><td>SSB IT</td><td>Performance degradation on existing integrations; capacity planning required</td></tr>
+      <tr><td>A5</td><td>Walmart SDAS validation acceptance will be obtained before go-live</td><td>Walmart</td><td>Go-live blocked; commercial timeline at risk</td></tr>
+      <tr><td>A6</td><td>RXO in-cart scheduling API and barcode generation capability will be ready for SSB integration by the agreed delivery date</td><td>RXO</td><td>Critical path dependency; delays directly delay go-live</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- KEY DEPENDENCIES -->
+<section class="content-section" id="dependencies">
+  <div class="eyebrow">Governance · Dependencies</div>
+  <h2>Key Dependencies</h2>
+  <div class="divider"></div>
+  <div class="three-col">
+    <div>
+      <h3>Walmart dependencies</h3>
+      <ul>
+        <li>MLMQ requirement clarity <span class="status-badge status-inflight">In Progress</span></li>
+        <li>SDAS validation acceptance <span class="status-badge status-inflight">In Progress</span></li>
+        <li>Barcode standards finalization</li>
+      </ul>
+    </div>
+    <div>
+      <h3>RXO dependencies</h3>
+      <ul>
+        <li>In-cart scheduling API readiness</li>
+        <li>Barcode generation specification</li>
+        <li>214 status message alignment</li>
+        <li>Tracking number timing confirmation (2hr assumption)</li>
+        <li>ProTracker impact assessment (potential)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>SSB internal dependencies</h3>
+      <ul>
+        <li>MuleSoft capacity assessment</li>
+        <li>OHM delayed-tracking pattern feasibility</li>
+        <li>Plant barcode printer compatibility confirmation</li>
+        <li>MLMQ API feasibility assessment <span class="status-badge status-inflight">In Progress</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- RISKS -->
+<section class="content-section" id="risks">
+  <div class="eyebrow">Governance · Risks</div>
+  <h2>Key Risks</h2>
+  <div class="divider"></div>
+  <div class="risk-row header">
+    <div>Risk</div><div>Likelihood</div><div>Impact</div><div>Mitigation</div>
+  </div>
+  <div class="risk-row">
+    <div><strong>RXO tracking number delay exceeds 2 hours</strong><br><span style="font-size:12px;color:var(--text-muted)">RXO cannot provide tracking numbers within the assumed 2-hour window, causing downstream SLA breaches with Walmart</span></div>
+    <div class="risk-med">Medium</div>
+    <div class="risk-high">High</div>
+    <div>Confirm 2-hour SLA contractually with RXO before go-live; build configurable timeout with alerting; define Walmart escalation procedure</div>
+  </div>
+  <div class="risk-row">
+    <div><strong>MLMQ requirements change scope</strong><br><span style="font-size:12px;color:var(--text-muted)">Walmart confirms MLMQ is mandatory for SDAS Phase 1, requiring implementation within current timeline</span></div>
+    <div class="risk-med">Medium</div>
+    <div class="risk-high">High</div>
+    <div>Accelerate MLMQ assessment; maintain parallel planning track; escalate to Walmart commercial team if requirements change after assessment start</div>
+  </div>
+  <div class="risk-row">
+    <div><strong>SSB plant barcode incompatibility</strong><br><span style="font-size:12px;color:var(--text-muted)">Existing plant printers cannot produce RXO-compliant barcodes, requiring capital expenditure not in current scope</span></div>
+    <div class="risk-low">Low</div>
+    <div class="risk-high">High</div>
+    <div>Complete plant compatibility assessment in first sprint; confirm with RXO barcode spec early; include contingency line in IT estimate for printer upgrade if needed</div>
+  </div>
+  <div class="risk-row">
+    <div><strong>ProTracker RXO integration complexity</strong><br><span style="font-size:12px;color:var(--text-muted)">RXO 214 message format and ProTracker integration require more development than estimated</span></div>
+    <div class="risk-med">Medium</div>
+    <div class="risk-med">Medium</div>
+    <div>Early technical spike on 214 message mapping; ProTracker team involved from discovery; scope limited to baseline visibility in Phase 1</div>
+  </div>
+  <div class="risk-row">
+    <div><strong>MuleSoft capacity constraint</strong><br><span style="font-size:12px;color:var(--text-muted)">Additional RXO integration volume degrades performance of existing integrations</span></div>
+    <div class="risk-low">Low</div>
+    <div class="risk-med">Medium</div>
+    <div>MuleSoft capacity assessment in discovery; load testing before go-live; async processing pattern reduces peak load</div>
+  </div>
+</section>
+
+<!-- IT ESTIMATE -->
+<section class="content-section" id="estimate">
+  <div class="eyebrow">Investment · Estimate</div>
+  <h2>Preliminary IT Estimate</h2>
+  <div class="divider"></div>
+  <p class="lede">Estimates are preliminary and subject to refinement following discovery and MLMQ assessment. Timeline assumes MLMQ remains assessment-only in Phase 1.</p>
+  <div class="cost-callout">
+    <div class="cost-card">
+      <div class="cost-label">Estimated IT delivery cost</div>
+      <div class="cost-value">TBD</div>
+      <div class="cost-detail">Full estimate in: DMND0003557 - Walmart In-Cart Scheduling - IT Estimate Template.xlsx</div>
+    </div>
+    <div class="cost-card accent">
+      <div class="cost-label">Estimated timeline</div>
+      <div class="cost-value">~12 wks</div>
+      <div class="cost-detail">Discovery (2w) → Build (6w) → Testing &amp; SDAS validation (3w) → Go-live (1w)</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:32px">Indicative delivery timeline</h3>
+  <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+    <div class="timeline-row header">
+      <div>Phase</div><div>Activities</div><div>Duration</div><div>Key milestone</div>
+    </div>
+    <div class="timeline-row">
+      <div><span class="phase-pill phase-1">Discovery</span></div>
+      <div>MLMQ assessment; plant barcode compatibility confirmation; RXO API review; MuleSoft capacity check</div>
+      <div>2 weeks</div>
+      <div>Assessment complete; scope confirmed</div>
+    </div>
+    <div class="timeline-row">
+      <div><span class="phase-pill phase-2">Build</span></div>
+      <div>MuleSoft RXO connector; delayed ingest pattern; OHM changes; barcode generation; ProTracker integration; reconciliation baseline</div>
+      <div>6 weeks</div>
+      <div>Integration complete in staging</div>
+    </div>
+    <div class="timeline-row">
+      <div><span class="phase-pill phase-3">Test &amp; Validate</span></div>
+      <div>End-to-end integration testing; Walmart SDAS validation; SLA and performance testing; plant operations readiness</div>
+      <div>3 weeks</div>
+      <div>SDAS validation acceptance from Walmart</div>
+    </div>
+    <div class="timeline-row">
+      <div><span class="phase-pill phase-1">Go-live</span></div>
+      <div>Controlled rollout; monitoring; hypercare support</div>
+      <div>1 week</div>
+      <div>Live on Walmart Marketplace</div>
+    </div>
+  </div>
+
+  <div class="stat-callout" style="margin-top:24px">
+    <strong style="color:var(--navy)">Full estimate reference:</strong> See DMND0003557 - Walmart In-Cart Scheduling - IT Estimate Template.xlsx for detailed breakdown by team and workstream. Costs subject to update following discovery sprint findings.
+  </div>
+</section>
+
+<!-- APPENDIX -->
+<section class="content-section appendix-section" id="appendix">
+  <div class="eyebrow">Reference</div>
+  <h2>Appendix &amp; Helpful Links</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr><th>Resource</th><th>Type</th><th>Link / Reference</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Ardoq Architecture Presentation</strong></td><td>Architecture</td><td><a href="https://sertasimmons.us.ardoq.com/presentation/sertasimmons/4918876c9f18b1af796e4d38" target="_blank" style="color:var(--sky)">Open in Ardoq →</a></td></tr>
+      <tr><td><strong>IT Estimate Template</strong></td><td>Finance</td><td>DMND0003557 - Walmart In-Cart Scheduling - IT Estimate Template.xlsx</td></tr>
+      <tr><td><strong>Walmart Supplier Requirements</strong></td><td>External</td><td>Walmart SDAS Supplier Requirements (via Walmart Supplier Portal)</td></tr>
+      <tr><td><strong>Change Assessment Report</strong></td><td>Governance</td><td>DMND0003557 - Walmart In-Cart Scheduling -- CAR.xlsx</td></tr>
+      <tr><td><strong>RXO Integration Specification</strong></td><td>Technical</td><td>Pending — to be produced during Discovery sprint</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="doc-footer">
+  Generated May 2026 · SSB · DMND0003557 Walmart In-Cart Scheduling<br>
+  <em>Internal use only. Solution Approach v1.</em>
+</div>
+
+</div>
+</main>
+</div>
+</body>
+</html>

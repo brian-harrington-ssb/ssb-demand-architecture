@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Walmart In-Cart Scheduling — Business Case</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#193054;--navy-light:#1e3a66;--navy-dark:#0f1f3a;
+  --sky:#6AB9E6;--sky-light:#a0d4f0;--gold:#FFD302;--gold-soft:#ffe066;
+  --bg:#FFFFFF;--bg-subtle:#F5F6F8;--bg-tinted:#FAFBFC;
+  --text:#2C3E50;--text-muted:#6C757D;--border:#E2E8F0;--border-strong:#CBD5E0;
+  --success:#27AE60;--warning:#F39C12;--danger:#E74C3C;
+  --font-h:'Playfair Display',Georgia,serif;--font-b:'Inter','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-b);font-size:14px;color:var(--text);background:var(--bg-tinted);line-height:1.6}
+.layout{display:block;min-height:100vh;padding-top:56px}
+.topnav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:var(--navy);display:flex;align-items:center;padding:0 40px;box-shadow:0 2px 12px rgba(0,0,0,0.18)}
+.topnav-brand{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-right:32px;text-decoration:none}
+.topnav-brand-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold);line-height:1}
+.topnav-brand-title{font-family:var(--font-h);font-size:15px;font-weight:700;color:white;line-height:1.15;margin-top:2px}
+.topnav-brand-divider{width:1px;height:28px;background:rgba(255,255,255,0.2);flex-shrink:0}
+.topnav-links{display:flex;align-items:stretch;gap:0;flex:1;list-style:none;height:100%}
+.topnav-item{position:relative;display:flex;align-items:center}
+.topnav-link{display:flex;align-items:center;gap:5px;padding:0 16px;height:56px;font-size:13px;font-weight:500;color:rgba(255,255,255,0.82);text-decoration:none;white-space:nowrap;transition:color 0.15s,background 0.15s;border-bottom:3px solid transparent}
+.topnav-link:hover,.topnav-item:hover .topnav-link{border-bottom-color:var(--gold);color:white;background:rgba(255,255,255,0.07)}
+.topnav-link.has-dropdown::after{content:'▾';font-size:10px;opacity:0.6;margin-left:2px}
+.topnav-dropdown{display:none;position:absolute;top:100%;left:0;min-width:200px;background:var(--navy-dark);border:1px solid rgba(255,255,255,0.1);border-top:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,0.25);padding:6px 0;z-index:200}
+.topnav-item:hover .topnav-dropdown{display:block}
+.topnav-dropdown a{display:block;padding:9px 18px;font-size:13px;color:rgba(255,255,255,0.78);text-decoration:none;transition:background 0.12s}
+.topnav-dropdown a:hover{background:rgba(255,255,255,0.08);color:white}
+.topnav-meta{margin-left:auto;flex-shrink:0;font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:0.06em}
+.topnav-meta strong{color:rgba(255,255,255,0.7);font-weight:600}
+.main .content{max-width:1160px;margin:0 auto;padding:40px 48px 80px}
+.content-section{background:white;border-radius:12px;padding:40px 44px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.content-section:target{scroll-margin-top:72px}
+h1{font-family:var(--font-h);font-size:46px;font-weight:700;line-height:1.05}
+h2{font-family:var(--font-h);font-size:28px;font-weight:700;color:var(--navy);margin-bottom:8px}
+h3{font-size:17px;font-weight:600;color:var(--navy);margin-bottom:10px;margin-top:28px}
+h4{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px}
+p{margin-bottom:12px;line-height:1.65}
+ul,ol{padding-left:22px;margin-bottom:14px}
+li{margin-bottom:6px;line-height:1.55}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--sky);font-weight:600;margin-bottom:8px}
+.lede{font-size:17px;color:var(--text);line-height:1.6;max-width:760px;margin-bottom:16px}
+.lede strong{color:var(--navy);font-weight:700}
+.divider{width:56px;height:3px;background:var(--gold);margin:14px 0 22px;border-radius:2px}
+.cover{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:white}
+.cover .lede{color:rgba(255,255,255,0.88);margin-top:20px}
+.cover .lede strong{color:var(--gold-soft)}
+.cover-meta{display:flex;gap:40px;margin-top:28px;font-size:12px;color:rgba(255,255,255,0.65);flex-wrap:wrap}
+.cover-meta span{display:block}
+.cover-meta strong{display:block;color:white;font-weight:600;font-size:14px;margin-top:2px}
+/* Hero metrics — leadership-focused, larger than standard stat-row */
+.hero-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:32px}
+.hero-card{border-radius:12px;padding:28px 24px;text-align:center}
+.hero-card.gold{background:var(--gold);color:var(--navy-dark)}
+.hero-card.navy{background:var(--navy);color:white}
+.hero-card.sky{background:var(--sky);color:var(--navy-dark)}
+.hero-card.success{background:var(--success);color:white}
+.hero-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:0.75;margin-bottom:10px}
+.hero-value{font-family:var(--font-h);font-size:44px;font-weight:700;line-height:1;margin-bottom:8px}
+.hero-detail{font-size:12px;opacity:0.85;line-height:1.4}
+/* Two-column benefit layout */
+.benefit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.benefit-card{background:var(--bg-subtle);border-radius:10px;padding:24px;border-top:3px solid var(--sky)}
+.benefit-card.primary{border-top-color:var(--gold)}
+.benefit-card.risk{border-top-color:var(--danger)}
+.benefit-icon{font-size:24px;margin-bottom:12px}
+.benefit-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.benefit-body{font-size:13px;color:var(--text-muted);line-height:1.55}
+.benefit-metric{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--navy);margin-top:10px}
+/* Timeline visual */
+.timeline-visual{margin-top:28px;position:relative;padding-left:24px;border-left:3px solid var(--gold)}
+.timeline-item{margin-bottom:24px;position:relative}
+.timeline-item::before{content:'';position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid white;box-shadow:0 0 0 2px var(--gold)}
+.timeline-item:last-child{margin-bottom:0}
+.timeline-phase{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--sky);margin-bottom:4px}
+.timeline-title{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.timeline-date{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.timeline-body{font-size:13px;color:var(--text-muted);line-height:1.5}
+/* Cost breakdown */
+.cost-callout{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:white;padding:32px;border-radius:12px;margin-top:24px}
+.cost-label{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;opacity:0.7;margin-bottom:8px}
+.cost-value{font-family:var(--font-h);font-size:38px;font-weight:700;line-height:1;margin-bottom:8px}
+.cost-detail{font-size:13px;opacity:0.85;line-height:1.45}
+.cost-card.accent{border-left:3px solid var(--gold);padding-left:20px}
+.cost-card.accent .cost-value{color:var(--gold-soft)}
+/* Decision / ask block */
+.ask-block{background:var(--navy);color:white;border-radius:12px;padding:36px 40px;margin-top:28px}
+.ask-block h3{color:var(--gold-soft);font-family:var(--font-h);font-size:22px;margin-bottom:16px}
+.ask-block p{color:rgba(255,255,255,0.88);font-size:15px;line-height:1.65;margin-bottom:0}
+.ask-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.ask-item{background:rgba(255,255,255,0.07);border-radius:8px;padding:18px 22px}
+.ask-item h4{color:var(--gold-soft);font-size:13px;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.ask-item p{color:rgba(255,255,255,0.85);font-size:14px;margin:0;line-height:1.5}
+/* Risk summary */
+.risk-summary{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.risk-item{background:var(--bg-subtle);border-radius:8px;padding:18px 20px;border-left:4px solid var(--warning)}
+.risk-item.high{border-left-color:var(--danger)}
+.risk-item.low{border-left-color:var(--success)}
+.risk-item h4{font-size:14px;color:var(--navy);margin-bottom:6px}
+.risk-item p{font-size:13px;color:var(--text-muted);margin:0;line-height:1.5}
+.stat-callout{background:#FFFCEB;border-left:3px solid var(--gold);padding:18px 22px;border-radius:0 6px 6px 0;margin-top:24px;font-size:15px;line-height:1.55}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.tools-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:20px}
+.tools-table th{text-align:left;padding:10px 12px;background:var(--navy);color:white;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px}
+.tools-table th:first-child{border-top-left-radius:6px}
+.tools-table th:last-child{border-top-right-radius:6px}
+.tools-table td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.tools-table tr:last-child td{border-bottom:none}
+.doc-footer{text-align:center;padding:32px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border)}
+@media(max-width:960px){
+  .topnav{padding:0 20px}.topnav-meta{display:none}.topnav-link{padding:0 10px;font-size:12px}
+  .main .content{padding:28px 20px}.content-section{padding:24px;border-radius:8px}
+  .hero-metrics,.benefit-grid,.cost-callout,.ask-row,.risk-summary,.two-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="topnav">
+  <a href="#cover" class="topnav-brand">
+    <div>
+      <div class="topnav-brand-eyebrow">SSB · Business Case</div>
+      <div class="topnav-brand-title">Walmart In-Cart Scheduling</div>
+    </div>
+  </a>
+  <div class="topnav-brand-divider"></div>
+  <ul class="topnav-links">
+    <li class="topnav-item"><a href="#opportunity" class="topnav-link">Opportunity</a></li>
+    <li class="topnav-item"><a href="#benefits" class="topnav-link">Benefits</a></li>
+    <li class="topnav-item"><a href="#investment" class="topnav-link">Investment</a></li>
+    <li class="topnav-item"><a href="#timeline" class="topnav-link">Timeline</a></li>
+    <li class="topnav-item"><a href="#risks" class="topnav-link has-dropdown">Risks &amp; Ask</a>
+      <div class="topnav-dropdown">
+        <a href="#risks">Key Risks</a>
+        <a href="#ask">Leadership Ask</a>
+        <a href="#next-steps">Next Steps</a>
+      </div>
+    </li>
+  </ul>
+  <div class="topnav-meta">May 2026 &nbsp;·&nbsp; <strong>v1</strong> &nbsp;·&nbsp; Leadership</div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+<!-- COVER -->
+<section class="content-section cover" id="cover">
+  <div class="eyebrow" style="color:var(--gold-soft)">SSB · Leadership Business Case · DMND0003557</div>
+  <h1>Walmart In-Cart Scheduling</h1>
+  <div class="divider" style="background:var(--gold)"></div>
+  <p class="lede">Walmart is launching delivery window scheduling for large-item home delivery. <strong>SSB must integrate with RXO logistics to remain compliant with Walmart's SDAS programme</strong> — protecting our largest retail partnership and enabling a targeted <strong>28% increase in Walmart channel sales</strong> by end of 2026.</p>
+  <div class="cover-meta">
+    <div><span>Date</span><strong>May 2026</strong></div>
+    <div><span>Programme</span><strong>Walmart SDAS</strong></div>
+    <div><span>Demand ID</span><strong>DMND0003557</strong></div>
+    <div><span>Decision required</span><strong>Proceed to Phase 1</strong></div>
+  </div>
+  <!-- Hero metrics -->
+  <div class="hero-metrics">
+    <div class="hero-card gold">
+      <div class="hero-label">Walmart sales growth target</div>
+      <div class="hero-value">28%</div>
+      <div class="hero-detail">Targeted channel revenue increase by end of 2026</div>
+    </div>
+    <div class="hero-card navy">
+      <div class="hero-label">Delivery window selection</div>
+      <div class="hero-value">Live</div>
+      <div class="hero-detail">Customer-chosen delivery windows at Walmart checkout</div>
+    </div>
+    <div class="hero-card sky">
+      <div class="hero-label">Programme</div>
+      <div class="hero-value">SDAS</div>
+      <div class="hero-detail">Walmart Supplier Delivered And Scheduled — required for participation</div>
+    </div>
+    <div class="hero-card success">
+      <div class="hero-label">Estimated delivery</div>
+      <div class="hero-value">~12w</div>
+      <div class="hero-detail">Discovery through go-live — one programme increment</div>
+    </div>
+  </div>
+</section>
+
+<!-- OPPORTUNITY -->
+<section class="content-section" id="opportunity">
+  <div class="eyebrow">Business Case · The Opportunity</div>
+  <h2>Why Now</h2>
+  <div class="divider"></div>
+  <p class="lede">Walmart is rolling out in-cart delivery scheduling to all large-item suppliers in 2026 as part of its SDAS programme. <strong>Suppliers who do not integrate will lose eligibility to sell in the scheduled delivery programme</strong> — a significant risk to SSB's Walmart channel position.</p>
+  <div class="two-col" style="margin-top:24px">
+    <div>
+      <h3>The commercial opportunity</h3>
+      <p>In-cart scheduling improves conversion and reduces missed deliveries — two of the primary friction points in large-item home delivery. Enabling scheduling positions SSB as a preferred SDAS supplier, directly supporting the 2026 Walmart growth target of 28% channel revenue increase.</p>
+      <p>Walmart has indicated that SDAS compliance will become a factor in product placement and promotional prioritisation within its marketplace. Early compliance creates a competitive advantage over suppliers who delay.</p>
+    </div>
+    <div>
+      <h3>The compliance imperative</h3>
+      <p>SDAS participation is not optional for suppliers in Walmart's large-item home delivery programme. SSB must meet Walmart's technical integration requirements — including RXO logistics connectivity, barcode compliance, and delivery status reporting — to maintain full programme access.</p>
+      <p>Walmart's SDAS validation acceptance is a hard gate before any orders can flow through the scheduled delivery programme. This dependency is external and on Walmart's timeline.</p>
+    </div>
+  </div>
+  <div class="stat-callout">
+    <strong style="color:var(--navy)">Strategic alignment:</strong> This initiative directly supports SSB's 2026 Omnichannel growth focus and Walmart partnership priority, as presented at the Q3 2024 SSB Town Hall. It is the highest-priority ecommerce marketplace integration in the current portfolio.
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="content-section" id="benefits">
+  <div class="eyebrow">Business Case · Value</div>
+  <h2>Expected Benefits</h2>
+  <div class="divider"></div>
+  <div class="benefit-grid">
+    <div class="benefit-card primary">
+      <div class="benefit-icon">📈</div>
+      <div class="benefit-title">Revenue growth</div>
+      <div class="benefit-body">SDAS compliance enables SSB to participate in Walmart's growing scheduled delivery programme. The Walmart commercial team has set a target of 28% sales channel growth in 2026 contingent on SDAS participation.</div>
+      <div class="benefit-metric">+28%</div>
+      <div class="benefit-body" style="margin-top:4px">Walmart channel sales target (2026)</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🛒</div>
+      <div class="benefit-title">Customer experience</div>
+      <div class="benefit-body">Customers selecting delivery windows at checkout have materially higher satisfaction scores and lower missed-delivery rates. Reduces customer service contacts and return rates for large-item orders.</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🤝</div>
+      <div class="benefit-title">Walmart partnership strength</div>
+      <div class="benefit-body">SDAS compliance demonstrates SSB's commitment to Walmart's programme requirements. Early compliance creates positioning advantage in product placement and promotional opportunities within the Walmart Marketplace.</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">⚙️</div>
+      <div class="benefit-title">Operational efficiency</div>
+      <div class="benefit-body">Scheduled deliveries reduce the cost of failed first attempts and customer-service-driven rescheduling. RXO handles last-mile logistics complexity — SSB leverages an existing provider without new infrastructure investment.</div>
+    </div>
+    <div class="benefit-card risk">
+      <div class="benefit-icon">⚠️</div>
+      <div class="benefit-title">Risk avoided — non-compliance</div>
+      <div class="benefit-body">Failure to integrate with SDAS risks loss of eligibility in Walmart's scheduled delivery programme. This would directly reduce SSB's addressable order volume on Walmart Marketplace and damage the commercial relationship.</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🏭</div>
+      <div class="benefit-title">No capital expenditure</div>
+      <div class="benefit-body">Phase 1 uses existing SSB plant equipment for barcode printing. No hardware investment required. All integration work is software and configuration within the existing MuleSoft and OHM platforms.</div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTMENT -->
+<section class="content-section" id="investment">
+  <div class="eyebrow">Business Case · Investment</div>
+  <h2>Investment Required</h2>
+  <div class="divider"></div>
+  <p class="lede">This initiative is a software integration programme using SSB's existing technology platforms. <strong>No new platform licences and no capital hardware expenditure are required</strong> in Phase 1.</p>
+  <div class="cost-callout">
+    <div class="cost-card">
+      <div class="cost-label">IT delivery investment</div>
+      <div class="cost-value">TBD</div>
+      <div class="cost-detail">Full estimate produced following Discovery sprint. Reference: DMND0003557 IT Estimate Template.xlsx</div>
+    </div>
+    <div class="cost-card accent">
+      <div class="cost-label">Timeline to go-live</div>
+      <div class="cost-value">~12 wks</div>
+      <div class="cost-detail">Discovery (2w) · Build (6w) · Testing &amp; SDAS validation (3w) · Go-live (1w)</div>
+    </div>
+    <div class="cost-card">
+      <div class="cost-label">Capital expenditure</div>
+      <div class="cost-value">£0</div>
+      <div class="cost-detail">Phase 1 uses existing MuleSoft, OHM, and plant equipment. No new licences or hardware.</div>
+    </div>
+  </div>
+  <h3 style="margin-top:32px">What we are investing in</h3>
+  <table class="tools-table">
+    <thead><tr><th>Investment area</th><th>Description</th><th>Platforms affected</th></tr></thead>
+    <tbody>
+      <tr><td><strong>RXO carrier integration</strong></td><td>New connection from MuleSoft to RXO API — enables order scheduling and status tracking</td><td>MuleSoft</td></tr>
+      <tr><td><strong>Order management changes</strong></td><td>OHM modifications to accept orders without an immediate tracking number; async tracking retrieval</td><td>OHM</td></tr>
+      <tr><td><strong>Delivery visibility</strong></td><td>ProTracker extended to display RXO delivery status events and SLA monitoring</td><td>ProTracker</td></tr>
+      <tr><td><strong>Barcode configuration</strong></td><td>Configure RXO-compliant barcodes on existing SSB plant printers — confirmation of compatibility required</td><td>Plant Operations</td></tr>
+      <tr><td><strong>Reconciliation &amp; audit</strong></td><td>Baseline reporting across Walmart, MuleSoft, and RXO for SLA compliance and discrepancy tracking</td><td>Reporting</td></tr>
+      <tr><td><strong>MLMQ assessment</strong></td><td>Evaluate multi-line/multi-quantity support requirements — assessment only in Phase 1</td><td>OHM / MuleSoft</td></tr>
+    </tbody>
+  </table>
+  <div class="stat-callout" style="margin-top:24px">
+    <strong style="color:var(--navy)">Investment note:</strong> The Discovery sprint (first 2 weeks) will confirm the full estimate, validate the plant barcode compatibility assumption, and complete the MLMQ assessment. Leadership approval to proceed to full build is recommended after Discovery findings are presented.
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="content-section" id="timeline">
+  <div class="eyebrow">Business Case · Timeline</div>
+  <h2>Delivery Timeline</h2>
+  <div class="divider"></div>
+  <p class="lede">Twelve weeks from kick-off to go-live, subject to Walmart SDAS validation acceptance — an external dependency on Walmart's timeline.</p>
+  <div class="two-col" style="margin-top:8px">
+    <div class="timeline-visual">
+      <div class="timeline-item">
+        <div class="timeline-phase">Weeks 1–2</div>
+        <div class="timeline-title">Discovery</div>
+        <div class="timeline-date">Target: June 2026</div>
+        <div class="timeline-body">MLMQ requirements assessment; plant barcode compatibility confirmation; RXO API review; MuleSoft capacity check. <strong>Key output:</strong> confirmed scope and refined estimate.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-phase">Weeks 3–8</div>
+        <div class="timeline-title">Build</div>
+        <div class="timeline-date">Target: June–July 2026</div>
+        <div class="timeline-body">MuleSoft RXO connector; delayed-tracking ingest pattern; OHM changes; barcode generation; ProTracker integration; reconciliation baseline.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-phase">Weeks 9–11</div>
+        <div class="timeline-title">Test &amp; SDAS Validation</div>
+        <div class="timeline-date">Target: August 2026</div>
+        <div class="timeline-body">End-to-end integration testing; <strong>Walmart SDAS validation acceptance (external gate)</strong>; SLA and performance testing; plant operations readiness.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-phase">Week 12</div>
+        <div class="timeline-title">Go-Live</div>
+        <div class="timeline-date">Target: September 2026</div>
+        <div class="timeline-body">Controlled rollout on Walmart Marketplace; hypercare monitoring; handover to BAU operations.</div>
+      </div>
+    </div>
+    <div>
+      <h3>Critical path dependencies</h3>
+      <p>The timeline has three external dependencies that SSB does not fully control:</p>
+      <ul>
+        <li><strong>Walmart SDAS validation acceptance</strong> — required before any orders flow. Walmart's internal validation process typically takes 2–3 weeks.</li>
+        <li><strong>RXO API readiness</strong> — RXO must have its in-cart scheduling API ready for SSB integration. Confirmation required in Discovery.</li>
+        <li><strong>MLMQ requirements clarity</strong> — if Walmart confirms MLMQ is mandatory for Phase 1 SDAS, scope increases and timeline may extend by 2–4 weeks.</li>
+      </ul>
+      <h3 style="margin-top:24px">Recommended decision gates</h3>
+      <ul>
+        <li><strong>Gate 1 (end of Discovery, week 2):</strong> Leadership approval to proceed to Build based on confirmed scope and refined estimate</li>
+        <li><strong>Gate 2 (end of Build, week 8):</strong> Leadership approval to proceed to SDAS validation with Walmart</li>
+        <li><strong>Gate 3 (SDAS validation complete, week 11):</strong> Go-live approval</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- RISKS -->
+<section class="content-section" id="risks">
+  <div class="eyebrow">Business Case · Risks</div>
+  <h2>Key Risks for Leadership Awareness</h2>
+  <div class="divider"></div>
+  <p class="lede">The following risks are material and require leadership awareness. Mitigation plans are in place for all items.</p>
+  <div class="risk-summary">
+    <div class="risk-item high">
+      <h4>MLMQ scope expansion (High)</h4>
+      <p>If Walmart confirms MLMQ (multi-line, multi-quantity) is mandatory for Phase 1 SDAS, scope increases and timeline may extend by 2–4 weeks. Assessment starts in Discovery sprint — clarity expected by week 2.</p>
+    </div>
+    <div class="risk-item high">
+      <h4>Walmart validation timeline (High)</h4>
+      <p>SDAS validation acceptance is on Walmart's timeline, not SSB's. A delay in Walmart's internal validation process will directly delay go-live. Escalation path through the Walmart commercial relationship is the primary mitigation.</p>
+    </div>
+    <div class="risk-item">
+      <h4>RXO tracking number SLA (Medium)</h4>
+      <p>The solution assumes RXO provides tracking numbers within 2 hours of order placement. If this SLA cannot be confirmed contractually, the integration pattern may need redesign. Confirmation required in Discovery.</p>
+    </div>
+    <div class="risk-item low">
+      <h4>Plant barcode compatibility (Low)</h4>
+      <p>Existing SSB plant printers are assumed capable of printing RXO-compliant barcodes. A compatibility confirmation is required in Discovery. Risk of capital expenditure is low but will be validated early to avoid surprises.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERSHIP ASK -->
+<section class="content-section" id="ask">
+  <div class="eyebrow">Business Case · Decision</div>
+  <h2>Leadership Ask</h2>
+  <div class="divider"></div>
+  <div class="ask-block">
+    <h3>We are asking for approval to proceed</h3>
+    <p>Approval to initiate the Discovery sprint (weeks 1–2), which will confirm scope, validate assumptions, and produce the full IT estimate. A second leadership approval will be sought before proceeding to Build.</p>
+    <div class="ask-row">
+      <div class="ask-item">
+        <h4>Decision 1 — Today</h4>
+        <p>Approve initiation of Discovery sprint. Estimated Discovery cost: a small fraction of total programme investment. Full estimate produced by end of week 2.</p>
+      </div>
+      <div class="ask-item">
+        <h4>Decision 2 — End of Discovery (week 2)</h4>
+        <p>Approve proceeding to Build based on confirmed scope and refined estimate. Gate: Discovery findings presented to leadership with go/no-go recommendation.</p>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin-top:32px">What happens if we do not proceed</h3>
+  <ul>
+    <li>SSB loses eligibility to participate in Walmart's SDAS scheduled delivery programme</li>
+    <li>The 28% Walmart channel sales growth target for 2026 is at material risk</li>
+    <li>Competitors who achieve SDAS compliance gain placement and promotional advantage on Walmart Marketplace</li>
+    <li>Walmart may deprioritise SSB products in large-item home delivery categories</li>
+  </ul>
+</section>
+
+<!-- NEXT STEPS -->
+<section class="content-section" id="next-steps">
+  <div class="eyebrow">Business Case · Next Steps</div>
+  <h2>Next Steps</h2>
+  <div class="divider"></div>
+  <table class="tools-table">
+    <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>By when</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1</strong></td><td>Leadership approval to initiate Discovery sprint</td><td>Leadership</td><td>This meeting</td></tr>
+      <tr><td><strong>2</strong></td><td>Discovery sprint kick-off — SSB IT, eCommerce, RXO, Operations</td><td>Programme Lead / SSB IT</td><td>Week of approval</td></tr>
+      <tr><td><strong>3</strong></td><td>MLMQ requirements confirmation with Walmart</td><td>eCommerce / Sales</td><td>Week 1</td></tr>
+      <tr><td><strong>4</strong></td><td>RXO API readiness confirmation and barcode spec</td><td>SSB IT / RXO</td><td>Week 1</td></tr>
+      <tr><td><strong>5</strong></td><td>Plant barcode printer compatibility confirmation</td><td>Operations</td><td>Week 1</td></tr>
+      <tr><td><strong>6</strong></td><td>Discovery findings and full IT estimate presented to leadership</td><td>Programme Lead</td><td>Week 2</td></tr>
+      <tr><td><strong>7</strong></td><td>Leadership approval to proceed to Build</td><td>Leadership</td><td>End of week 2</td></tr>
+    </tbody>
+  </table>
+  <div class="stat-callout" style="margin-top:28px">
+    <strong style="color:var(--navy)">Reference documents:</strong> Full Solution Approach (DMND0003557 Solution Approach v1) · IT Estimate Template (DMND0003557 IT Estimate Template.xlsx) · Ardoq Architecture View (<a href="https://sertasimmons.us.ardoq.com/presentation/sertasimmons/4918876c9f18b1af796e4d38" target="_blank" style="color:var(--navy)">link</a>)
+  </div>
+</section>
+
+<div class="doc-footer">
+  Generated May 2026 · SSB · DMND0003557 Walmart In-Cart Scheduling<br>
+  <em>Leadership — Internal use only. Business Case v1.</em>
+</div>
+
+</div>
+</main>
+</div>
+</body>
+</html>

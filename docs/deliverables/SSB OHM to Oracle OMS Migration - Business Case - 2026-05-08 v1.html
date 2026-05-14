@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB OHM to Oracle OMS Migration — Business Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#193054;--navy-light:#1e3a66;--navy-dark:#0f1f3a;--sky:#6AB9E6;--sky-light:#a0d4f0;--gold:#FFD302;--gold-soft:#ffe066;--bg:#FFFFFF;--bg-subtle:#F5F6F8;--bg-tinted:#FAFBFC;--text:#2C3E50;--text-muted:#6C757D;--border:#E2E8F0;--border-strong:#CBD5E0;--success:#27AE60;--warning:#F39C12;--danger:#E74C3C;--font-h:'Playfair Display',Georgia,serif;--font-b:'Inter','Segoe UI',system-ui,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-b);font-size:14px;color:var(--text);background:var(--bg-tinted);line-height:1.6}
+.layout{display:block;min-height:100vh;padding-top:56px}
+.topnav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:var(--navy);display:flex;align-items:center;padding:0 40px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.tnb{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-right:32px}
+.tnb-ey{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold);line-height:1}
+.tnb-t{font-family:var(--font-h);font-size:15px;font-weight:700;color:white;line-height:1.15;margin-top:2px}
+.tndiv{width:1px;height:28px;background:rgba(255,255,255,.2);flex-shrink:0}
+.tnlinks{display:flex;align-items:stretch;gap:0;flex:1;list-style:none;height:100%}
+.tni{position:relative;display:flex;align-items:center}
+.tna{display:flex;align-items:center;padding:0 16px;height:56px;font-size:13px;font-weight:500;color:rgba(255,255,255,.82);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;transition:all .15s}
+.tna:hover{border-bottom-color:var(--gold);color:white;background:rgba(255,255,255,.07)}
+.tnmeta{margin-left:auto;flex-shrink:0;font-size:11px;color:rgba(255,255,255,.45)}
+.tnmeta strong{color:rgba(255,255,255,.7);font-weight:600}
+.main .content{max-width:1160px;margin:0 auto;padding:40px 48px 80px}
+.cs{background:white;border-radius:12px;padding:40px 44px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.cs:target{scroll-margin-top:72px}
+h1{font-family:var(--font-h);font-size:46px;font-weight:700;line-height:1.05}
+h2{font-family:var(--font-h);font-size:28px;font-weight:700;color:var(--navy);margin-bottom:8px}
+h3{font-size:17px;font-weight:600;color:var(--navy);margin-bottom:10px;margin-top:28px}
+h4{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px}
+p{margin-bottom:12px;line-height:1.65}
+ul,ol{padding-left:22px;margin-bottom:14px}
+li{margin-bottom:6px;line-height:1.55}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--sky);font-weight:600;margin-bottom:8px}
+.lede{font-size:17px;color:var(--text);line-height:1.6;max-width:760px;margin-bottom:16px}
+.lede strong{color:var(--navy)}
+.divider{width:56px;height:3px;background:var(--gold);margin:14px 0 22px;border-radius:2px}
+.cover{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:white}
+.cover .lede{color:rgba(255,255,255,.88);margin-top:20px}
+.cover .lede strong{color:var(--gold-soft)}
+.cover-meta{display:flex;gap:40px;margin-top:28px;font-size:12px;color:rgba(255,255,255,.65);flex-wrap:wrap}
+.cover-meta span{display:block}
+.cover-meta strong{display:block;color:white;font-weight:600;font-size:14px;margin-top:2px}
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:32px}
+.hero-card{border-radius:12px;padding:28px 24px;text-align:center}
+.hc-gold{background:var(--gold);color:var(--navy-dark)}
+.hc-navy{background:var(--navy);color:white}
+.hc-sky{background:var(--sky);color:var(--navy-dark)}
+.hc-danger{background:var(--danger);color:white}
+.hero-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.75;margin-bottom:10px}
+.hero-value{font-family:var(--font-h);font-size:44px;font-weight:700;line-height:1;margin-bottom:8px}
+.hero-detail{font-size:12px;opacity:.85;line-height:1.4}
+.bg-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.bc{background:var(--bg-subtle);border-radius:10px;padding:24px;border-top:3px solid var(--sky)}
+.bc.primary{border-top-color:var(--gold)}
+.bc.risk{border-top-color:var(--danger)}
+.bc-icon{font-size:24px;margin-bottom:12px}
+.bc-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.bc-body{font-size:13px;color:var(--text-muted);line-height:1.55}
+.bc-metric{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--navy);margin-top:10px}
+.tl-visual{margin-top:28px;position:relative;padding-left:24px;border-left:3px solid var(--gold)}
+.tl-item{margin-bottom:24px;position:relative}
+.tl-item::before{content:'';position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid white;box-shadow:0 0 0 2px var(--gold)}
+.tl-item:last-child{margin-bottom:0}
+.tl-phase{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--sky);margin-bottom:4px}
+.tl-title{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.tl-date{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.tl-body{font-size:13px;color:var(--text-muted);line-height:1.5}
+.cost-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:white;padding:32px;border-radius:12px;margin-top:24px}
+.cl{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;opacity:.7;margin-bottom:8px}
+.cv{font-family:var(--font-h);font-size:38px;font-weight:700;line-height:1;margin-bottom:8px}
+.cd{font-size:13px;opacity:.85;line-height:1.45}
+.cc-accent{border-left:3px solid var(--gold);padding-left:20px}
+.cc-accent .cv{color:var(--gold-soft)}
+.ask-block{background:var(--navy);color:white;border-radius:12px;padding:36px 40px;margin-top:28px}
+.ask-block h3{color:var(--gold-soft);font-family:var(--font-h);font-size:22px;margin-bottom:16px;margin-top:0}
+.ask-block p{color:rgba(255,255,255,.88);font-size:15px;line-height:1.65;margin-bottom:0}
+.ask-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.ask-item{background:rgba(255,255,255,.07);border-radius:8px;padding:18px 22px}
+.ask-item h4{color:var(--gold-soft);font-size:13px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.ask-item p{color:rgba(255,255,255,.85);font-size:14px;margin:0;line-height:1.5}
+.rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.ri{background:var(--bg-subtle);border-radius:8px;padding:18px 20px;border-left:4px solid var(--warning)}
+.ri.high{border-left-color:var(--danger)}
+.ri.critical{border-left-color:#8B0000;background:#FEF2F2}
+.ri h4{font-size:14px;color:var(--navy);margin-bottom:6px}
+.ri p{font-size:13px;color:var(--text-muted);margin:0;line-height:1.5}
+.callout{background:#FFFCEB;border-left:3px solid var(--gold);padding:18px 22px;border-radius:0 6px 6px 0;margin-top:24px;font-size:15px;line-height:1.55}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:20px}
+.tbl th{text-align:left;padding:10px 12px;background:var(--navy);color:white;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.tbl th:first-child{border-top-left-radius:6px}
+.tbl th:last-child{border-top-right-radius:6px}
+.tbl td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.tbl tr:last-child td{border-bottom:none}
+.doc-footer{text-align:center;padding:32px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border)}
+@media(max-width:960px){
+  .topnav{padding:0 20px}.tnmeta{display:none}.tna{padding:0 10px;font-size:12px}
+  .main .content{padding:28px 20px}.cs{padding:24px;border-radius:8px}
+  .hero-grid,.bg-3,.cost-grid,.ask-row,.rs-grid,.two-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="topnav">
+  <div class="tnb">
+    <div>
+      <div class="tnb-ey">SSB · Leadership Business Case · DMND0003611</div>
+      <div class="tnb-t">OHM to Oracle OMS Migration</div>
+    </div>
+  </div>
+  <div class="tndiv"></div>
+  <ul class="tnlinks">
+    <li class="tni"><a class="tna" href="#opportunity">Opportunity</a></li>
+    <li class="tni"><a class="tna" href="#benefits">Benefits</a></li>
+    <li class="tni"><a class="tna" href="#investment">Investment</a></li>
+    <li class="tni"><a class="tna" href="#timeline">Timeline</a></li>
+    <li class="tni"><a class="tna" href="#risks">Risks</a></li>
+    <li class="tni"><a class="tna" href="#ask">The Ask</a></li>
+    <li class="tni"><a class="tna" href="#next-steps">Next Steps</a></li>
+  </ul>
+  <div class="tnmeta">DMND0003611 &nbsp;·&nbsp; <strong>May 2026</strong> &nbsp;·&nbsp; v1 &nbsp;·&nbsp; Leadership</div>
+</nav>
+<div class="main"><div class="content">
+
+<section id="cover" class="cs cover">
+  <div class="eyebrow" style="color:var(--gold-soft)">SSB · Leadership Business Case · DMND0003611</div>
+  <h1>OHM to Oracle OMS Migration</h1>
+  <p class="lede">SSB's Order Management Hub reaches <strong>end of vendor support in Q4 2026</strong> — a fixed, non-negotiable deadline. Migration to Oracle Order Management Suite eliminates mounting compliance and operational risk, preserves all current order management capabilities across every SSB channel, and establishes a supported platform with the configurability and integration surface the business needs going forward.</p>
+  <div class="hero-grid">
+    <div class="hero-card hc-danger"><div class="hero-label">OHM EOL Deadline</div><div class="hero-value">Q4 '26</div><div class="hero-detail">Fixed. No vendor extension available.</div></div>
+    <div class="hero-card hc-gold"><div class="hero-label">3-Year TCO</div><div class="hero-value">$680K</div><div class="hero-detail">Base scenario. $590K–$780K range.</div></div>
+    <div class="hero-card hc-sky"><div class="hero-label">Cost of Inaction</div><div class="hero-value">$240K</div><div class="hero-detail">Per year on unsupported platform (conservative — excludes tail risk).</div></div>
+    <div class="hero-card hc-navy"><div class="hero-label">Payback Period</div><div class="hero-value">20mo</div><div class="hero-detail">Base scenario. 18–24 month range.</div></div>
+  </div>
+  <div class="cover-meta">
+    <div><span>Demand</span><strong>DMND0003611 / DEM-0061</strong></div>
+    <div><span>Initiative</span><strong>INIT-0061</strong></div>
+    <div><span>Band / Score</span><strong>A · 4.10</strong></div>
+    <div><span>Benefit owner</span><strong>VP Supply Chain Operations</strong></div>
+    <div><span>Sponsor</span><strong>COO</strong></div>
+  </div>
+</section>
+
+<section id="opportunity" class="cs">
+  <div class="eyebrow">The situation</div>
+  <h2>Why we must act now</h2>
+  <div class="divider"></div>
+  <p class="lede">OHM has managed every SSB order since 2019. The vendor formally notified SSB of EOL in Q4 2026 — <strong>no security patches, no support, and no compliance updates after that date</strong>. With approximately 4,200 orders per day flowing through OHM across DTC, B2B, and wholesale channels, this is a mandatory platform migration with a fixed external deadline, not a discretionary upgrade.</p>
+  <div class="two-col">
+    <div>
+      <h3>What OHM does today</h3>
+      <ul>
+        <li>Routes and orchestrates all SSB orders across DTC (Shopify), B2B (Shopify Companies), and wholesale (EDI) channels</li>
+        <li>Manages 11 active MuleSoft integration flows — order events, inventory updates, carrier notifications</li>
+        <li>Feeds 6 supply chain dashboards in Tableau + Snowflake</li>
+        <li>Processes 3 Shopify webhooks for real-time order capture</li>
+        <li>Handles 2 EDI feeds for wholesale partner order management</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Risk of staying on OHM past Q4 2026</h3>
+      <ul>
+        <li><strong>PCI-DSS non-compliance</strong> — payment data flows through an unsupported system; audit finding risk increases immediately after EOL</li>
+        <li><strong>No security patches</strong> — every CVE identified after EOL is permanently open with no vendor remediation</li>
+        <li><strong>No vendor support</strong> — SSB carries full incident remediation burden; no escalation path</li>
+        <li><strong>Capability ceiling</strong> — future retail partner integration requirements cannot be implemented on a frozen, unsupported platform</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><strong>Why Oracle OMS?</strong> Oracle OMS is already operating under the SSB enterprise licence at two peer divisions. This migration avoids new vendor procurement, leverages existing internal implementation expertise, and uses a platform SSB already knows at organisational level.</div>
+</section>
+
+<section id="benefits" class="cs">
+  <div class="eyebrow">Value delivered</div>
+  <h2>Benefits</h2>
+  <div class="divider"></div>
+  <div class="bg-3">
+    <div class="bc primary"><div class="bc-icon">🛡️</div><div class="bc-title">Compliance continuity</div><div class="bc-body">Eliminates PCI-DSS and security risk from operating on an unsupported platform. Oracle OMS is SOC 2 Type II certified and receives regular security updates.</div><div class="bc-metric">Risk eliminated</div></div>
+    <div class="bc"><div class="bc-icon">⚙️</div><div class="bc-title">Operational resilience</div><div class="bc-body">Vendor-backed support, defined SLAs, and a live product roadmap. The supply chain team no longer carries full incident remediation burden for order management.</div><div class="bc-metric">$240K/yr saved</div></div>
+    <div class="bc"><div class="bc-icon">🔌</div><div class="bc-title">Modern integration surface</div><div class="bc-body">Oracle OMS exposes a documented REST API and event stream. Future retail partner integrations connect to a supported, versioned platform — no more custom OHM adapters.</div><div class="bc-metric">Roadmap unblocked</div></div>
+    <div class="bc"><div class="bc-icon">📋</div><div class="bc-title">Self-service routing rules</div><div class="bc-body">Order routing, split logic, and fulfilment rules are configured in Oracle OMS without code deployments. Operations team moves independently of IT delivery cycles.</div><div class="bc-metric">Faster operations</div></div>
+    <div class="bc"><div class="bc-icon">📊</div><div class="bc-title">Unified order data</div><div class="bc-body">All channels report through a single platform with a consistent data model. Eliminates BI inconsistencies caused by OHM per-channel customisations.</div><div class="bc-metric">Single source of truth</div></div>
+    <div class="bc risk"><div class="bc-icon">⏰</div><div class="bc-title">No deferral option</div><div class="bc-body">Q4 2026 EOL is not negotiable. Deferral means operating on an unpatched, unsupported platform processing every SSB order — with PCI-DSS exposure and no vendor support.</div><div class="bc-metric" style="color:var(--danger)">Must start now</div></div>
+  </div>
+</section>
+
+<section id="investment" class="cs">
+  <div class="eyebrow">Financial summary</div>
+  <h2>Investment</h2>
+  <div class="divider"></div>
+  <p>Estimates anchored to ServiceNow actuals: SN-0197 (OMS platform migration, 24 weeks, $390K actual) and SN-0183 (integration platform rework, 18 weeks, $180K actual). Oracle OMS enterprise licence is in place — no new vendor contract required; incremental licence cost only.</p>
+  <div class="cost-grid">
+    <div><div class="cl">IT delivery cost</div><div class="cv">$420K</div><div class="cd">Base ($320K–$520K). Includes MuleSoft rework (11 flows), data migration, Shopify webhook reconfiguration, BI remapping, and testing. MuleSoft scope is the primary cost variable — confirmed in Phase 1.</div></div>
+    <div><div class="cl">3-year run cost</div><div class="cv">$260K</div><div class="cd">Oracle OMS incremental licensing + infrastructure. Year 1: $85K. Year 2–3: $80K/yr. Covered under existing enterprise agreement.</div></div>
+    <div class="cc-accent"><div class="cl">Total 3-year TCO</div><div class="cv">$680K</div><div class="cd">Base ($590K–$780K range). Payback 20 months. Compare: $240K/yr minimum cost of inaction = $720K over 3 years on unsupported OHM.</div></div>
+  </div>
+  <h3>Cost of inaction — 3-year view</h3>
+  <table class="tbl" style="margin-top:12px">
+    <thead><tr><th>Cost category</th><th>Annual (est.)</th><th>3-year total</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Elevated operational overhead — no vendor support</td><td>$80K</td><td>$240K</td><td>Team time for incident management without escalation path</td></tr>
+      <tr><td>PCI-DSS compliance remediation risk</td><td>$60K–$200K</td><td>$180K–$600K</td><td>Industry benchmark — audit findings on unsupported payment systems</td></tr>
+      <tr><td>Security incident tail risk (unpatched CVEs)</td><td>Unquantified</td><td>Unquantified</td><td>Single incident could exceed total migration cost</td></tr>
+      <tr><td><strong>Minimum cost of inaction</strong></td><td><strong>$140K</strong></td><td><strong>$420K+</strong></td><td>Conservative — excludes tail risk</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="timeline" class="cs">
+  <div class="eyebrow">Delivery plan</div>
+  <h2>Timeline</h2>
+  <div class="divider"></div>
+  <p>Based on comparable actuals (SN-0197, SN-0183). EOL deadline is a hard constraint. Conservative scenario still lands before the final support end date using the parallel running approach.</p>
+  <div class="tl-visual">
+    <div class="tl-item">
+      <div class="tl-phase">Phase 1 — Elaboration · 4 weeks</div>
+      <div class="tl-title">Requirements and current-state documentation</div>
+      <div class="tl-date">June 2026</div>
+      <div class="tl-body">OHM data model and integration inventory documented. MuleSoft flows confirmed (11 identified; scope may expand — primary risk). Oracle OMS configuration scope agreed with Oracle platform team. Data migration strategy selected. BI data model delta documented. Gate 1→2: architect and PO sign-off, scope locked.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 2 — Design · 6 weeks</div>
+      <div class="tl-title">Oracle OMS configuration and integration architecture</div>
+      <div class="tl-date">July – August 2026</div>
+      <div class="tl-body">Oracle OMS routing rules and fulfilment logic designed. MuleSoft integration contracts rewritten for Oracle OMS API. Shopify webhook reconfiguration designed. BI feed remapping approach agreed. Gate 2→3: TA review passed.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 3 — Build &amp; Test · 16 weeks</div>
+      <div class="tl-title">Build, data migration, and parallel running</div>
+      <div class="tl-date">August – November 2026</div>
+      <div class="tl-body">MuleSoft flows rebuilt for Oracle OMS. Shopify webhooks reconfigured. Historical order data migrated and validated. Parallel running period — both systems active simultaneously. 4,200 orders/day reconciled daily. Cutover approved only after 5 consecutive days of zero discrepancy.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 4 — Deploy · 4 weeks</div>
+      <div class="tl-title">Production cutover and OHM decommission</div>
+      <div class="tl-date">December 2026</div>
+      <div class="tl-body">Oracle OMS becomes system of record. OHM switched off and decommissioned. All EDI feeds, MuleSoft flows, and downstream consumers validated on Oracle OMS.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Hypercare · 4 weeks</div>
+      <div class="tl-title">Stabilisation and BAU handover</div>
+      <div class="tl-date">January 2027</div>
+      <div class="tl-body">Oracle OMS in production. Operations team running BAU. BI dashboards validated on new data model. Hypercare support period closes and initiative completes.</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:28px"><strong>Conservative scenario (Q1 2027):</strong> A 4-week slip still delivers before the final vendor support end date. The parallel running approach ensures Oracle OMS is fully validated before OHM is switched off — providing a controlled fallback even if the schedule extends slightly.</div>
+</section>
+
+<section id="risks" class="cs">
+  <div class="eyebrow">Key risks</div>
+  <h2>Risks &amp; mitigations</h2>
+  <div class="divider"></div>
+  <div class="rs-grid">
+    <div class="ri critical"><h4>⚠ EOL deadline — fixed constraint (Critical)</h4><p>Q4 2026 is a hard external deadline with no extension. Schedule slippage past EOL means operating on an unsupported platform with open CVEs and no vendor support. <strong>Mitigation:</strong> conservative timeline with 4-week buffer. Parallel running means cutover is a deliberate decision, not a forced switch.</p></div>
+    <div class="ri high"><h4>Data migration complexity (High)</h4><p>4 years of order history. Oracle OMS data model differs significantly from OHM. Migration tooling must be validated before cutover. <strong>Mitigation:</strong> data migration strategy confirmed in Phase 1. Full parallel running with daily reconciliation before any cutover approval.</p></div>
+    <div class="ri high"><h4>MuleSoft integration scope (High)</h4><p>11 flows are identified. Phase 1 current-state documentation may uncover additional undocumented flows — the most likely source of schedule and cost overrun. <strong>Mitigation:</strong> MuleSoft inventory is Phase 1's first deliverable. Cost and timeline are not locked until inventory is confirmed.</p></div>
+    <div class="ri"><h4>Business continuity during cutover (Medium)</h4><p>4,200 orders/day cannot stop. Cutover must be a controlled, validated switch. <strong>Mitigation:</strong> parallel running with 5-day zero-discrepancy gate. Explicit supply chain ops sign-off before OHM is switched off. Rollback plan tested before cutover window opens.</p></div>
+  </div>
+</section>
+
+<section id="ask" class="cs">
+  <div class="eyebrow">Leadership decision</div>
+  <h2>The ask</h2>
+  <div class="divider"></div>
+  <div class="ask-block">
+    <h3>What we are asking leadership to approve</h3>
+    <p>Approve OHM to Oracle OMS Migration (INIT-0061) to enter the architecture pipeline. Phase 1 start: June 2026. This is a mandatory migration — the Q4 2026 OHM end-of-life date is fixed and cannot be deferred without accepting ongoing PCI-DSS and operational compliance risk.</p>
+    <div class="ask-row">
+      <div class="ask-item"><h4>Funding required</h4><p>$420K IT delivery (base scenario; $320K–$520K range). CapEx approval required before Phase 1 starts. Oracle OMS enterprise licence is already in place — no new vendor contract or procurement cycle required.</p></div>
+      <div class="ask-item"><h4>Before Phase 1 can start</h4><p>CapEx budget confirmed · Benefit owner (VP Supply Chain Operations) formally named · MuleSoft integration team capacity allocated for Phase 1 · Oracle platform team engaged for configuration scope review</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="next-steps" class="cs">
+  <div class="eyebrow">Immediately following approval</div>
+  <h2>Next steps</h2>
+  <div class="divider"></div>
+  <table class="tbl">
+    <thead><tr><th>Step</th><th>Owner</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>CapEx budget confirmed</td><td>VP Supply Chain Ops + Finance</td><td>Within 5 business days</td></tr>
+      <tr><td>DPC creates INIT-0061, architect assigned (brownfield — early involvement)</td><td>Delivery Pipeline Coordinator</td><td>Gate 0→1 pass</td></tr>
+      <tr><td>Oracle OMS licence scope confirmed with Procurement</td><td>Supply Chain IT lead + Procurement</td><td>Phase 1, week 1</td></tr>
+      <tr><td>MuleSoft integration inventory completed</td><td>Integration IT lead + Architect</td><td>Phase 1, week 2</td></tr>
+      <tr><td>Oracle OMS configuration scope agreed with Oracle platform team</td><td>Supply Chain IT lead</td><td>Phase 1, week 3</td></tr>
+      <tr><td>Data migration strategy and BI data model delta documented</td><td>Architect + Data/Analytics lead</td><td>Phase 1, week 4 — Gate 1→2</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="doc-footer">SSB · OHM to Oracle OMS Migration · Business Case · DMND0003611 · May 2026 · v1 · Internal — Leadership</div>
+</div></div>
+</div>
+</body>
+</html>
